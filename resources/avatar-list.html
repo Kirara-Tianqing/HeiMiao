@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ commonCss}}
+.region-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(148,132,162,.30)}
+.region{padding:8px 6px 7px;border-radius:12px;background:rgba(255,255,255,.04);text-align:center;min-width:0}
+.region span{display:block;font-size:9px;line-height:1.3;color:#9f97b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.region strong{display:block;margin-top:1px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:16px;font-weight:400;color:#8fd4ff}
+.region.cyan strong{color:#91d9e6}.region.green strong{color:#9edbb2}.region.gold strong{color:#f3d27a}
+.chest-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(148,132,162,.30)}
+.chest{padding:8px 5px 7px;border-radius:12px;background:rgba(255,255,255,.04);text-align:center;min-width:0}
+.chest strong{display:block;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:17px;font-weight:400;line-height:1.1;color:#ffd484}
+.chest .max{display:block;margin-top:1px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8px;color:#8f88a2;white-space:nowrap}
+.chest .bar{height:4px;margin-top:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.075)}
+.chest .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f3d27a,#ffadcf)}
+.chest .title{display:block;margin-top:5px;font-size:9px;line-height:1.25;color:#b2aac2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice-line{margin:11px 20px 0;padding:9px 12px;border-radius:13px;background:rgba(243,210,122,.08);border:1px dashed rgba(243,210,122,.30);font-size:9.5px;line-height:1.5;color:#d9c798}
+.notice-line b{color:#ffd484;font-weight:600}
+.update-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:9px;padding-top:9px;border-top:1px dashed rgba(148,132,162,.30);font-size:9px;color:#8f88a2}
+.update-row b{font-weight:600;color:#ffd484}
+.update-row span{padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.045);color:#b8b0c9}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="chip"><span class="paw"></span><span>角色列表</span></div>
+      <div class="time-chip">{{view.gameLabel}} · 角色总览</div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="avatar">{{if avatarDataUrl}}<img src="{{avatarDataUrl}}" alt="">{{else}}<span class="paw avatar-paw"></span>{{/if}}</div>
+    <div class="headline">
+      <h1 style="font-size:{{view.nameSize}}px">{{view.userName}}</h1>
+      <div class="meta">
+        {{if view.gameName}}<span>游戏昵称</span><b>{{view.gameName}}</b><span class="sep">·</span>{{/if}}
+        <span>游戏UID</span><b>{{view.uid}}</b>
+        {{if view.faceLevel > 1}}<span class="sep">·</span><span>Lv.</span><b>{{view.faceLevel}}</b>{{/if}}
+      </div>
+      <div class="subline">
+        <span class="pill">角色列表</span>
+        <span class="subtitle">共 {{view.avatars.length}} 名角色{{if view.activeDay}} · 活跃 {{view.activeDay}}{{/if}}</span>
+      </div>
+    </div>
+  </div>
+
+  {{if view.summary.length}}
+  <div class="stats3">
+    {{each view.summary item}}
+    <div class="stat-box {{item.tone}}">
+      <span class="stat-label">{{item.label}}</span>
+      <strong class="stat-value">{{item.value}}</strong>
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{if !view.isSelfCookie}}
+  <div class="notice-line">未绑定CK或CK失效，信息可能不完全。发送<b>#体力帮助</b>查看CK绑定方法，发送<b>#更新面板</b>更新角色展柜。</div>
+  {{/if}}
+
+  {{if view.exploration.length}}
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">地图探索</span><span class="panel-en">EXPLORATION</span><span class="panel-meta">探索度</span></div>
+    <div class="region-grid">
+      {{each view.exploration item}}
+      <div class="region {{item.tone}}"><span>{{item.name}}</span><strong>{{item.value}}%</strong></div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  {{if view.chests.length}}
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">宝箱收集</span><span class="panel-en">CHESTS</span><span class="panel-meta">已收集 / 上限</span></div>
+    <div class="chest-grid">
+      {{each view.chests item}}
+      <div class="chest">
+        <strong>{{item.value}}</strong><span class="max">/ {{item.max}}</span>
+        <div class="bar"><i style="width:{{item.percent}}%"></i></div>
+        <span class="title">{{item.title}}</span>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">角色列表</span><span class="panel-en">CHARACTERS</span><span class="panel-meta">共 {{view.avatars.length}} 名</span></div>
+    {{if view.avatars.length}}
+    <div class="mini-grid">
+      {{each view.avatars av}}
+      <div class="mini-card star{{av.star}}{{if av.isUnowned}} unowned{{/if}}">
+        <div class="mini-face">
+          <span class="img" style="background-image:url('{{_imgUrl(av.face)}}')"></span>
+          {{if !av.isUnowned}}<span class="mini-cons">{{av.cons}}</span><span class="mini-lv">Lv{{av.level}}</span>{{/if}}
+        </div>
+        <div class="mini-name" title="{{av.fullName}}">{{av.name}}</div>
+        {{if !av.isUnowned}}
+        <div class="mini-gear">
+          {{if av.weapon}}<span class="mini-wicon"><span class="img" style="background-image:url('{{_imgUrl(av.weapon.img)}}')"></span></span>{{else}}<span class="mini-unknown">-</span>{{/if}}
+          {{if av.artisImg}}<span class="mini-awrap"><span class="img" style="background-image:url('{{_imgUrl(av.artisImg)}}')"></span></span>{{else}}<span class="mini-unknown">-</span>{{/if}}
+        </div>
+        <div class="mini-talents">
+          {{if av.talent && av.talent.a}}<span class="{{av.talent.a.original>=10?'hi':''}}">{{av.talent.a.level}}</span><span class="{{av.talent.e && av.talent.e.original>=10?'hi':''}}">{{av.talent.e?.level||'-'}}</span><span class="{{av.talent.q && av.talent.q.original>=10?'hi':''}}">{{av.talent.q?.level||'-'}}</span>{{else}}<span>暂无天赋</span>{{/if}}
+        </div>
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="empty">暂无角色数据</div>
+    {{/if}}
+    {{if view.updateItems.length}}
+    <div class="update-row"><b>数据更新时间</b>{{each view.updateItems u}}<span>{{u.label}}：{{u.value}}</span>{{/each}}</div>
+    {{else}}
+    <div class="update-row">未绑定CK或CK失效，信息可能不完全。发送 <b>#体力帮助</b> 查看CK绑定方法，发送 <b>#更新面板</b> 更新游戏内角色展柜信息。</div>
+    {{/if}}
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>角色列表 · UID {{view.uid}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

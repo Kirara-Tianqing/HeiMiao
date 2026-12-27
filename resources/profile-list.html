@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ fontFaces}}
+:root{--blue:#54adff;--pink:#ffb3cc;--peach:#fcaa93;--taupe:#b7a89e;--ink:#625a6e;--muted:#b3a4ae;--paw:url("{{@ pawUri}}")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px}
+body{background:#fffafc;color:var(--ink);-webkit-font-smoothing:antialiased;transform-origin:0 0;
+  font-family:"Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","WenQuanYi Micro Hei","Microsoft YaHei",sans-serif}
+.paw{display:inline-block;background:currentColor;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat}
+
+#container{position:relative;overflow:hidden;width:540px;padding-bottom:16px;
+  background:linear-gradient(180deg,#fffafc 0%,#fdfbfd 48%,#fffdf9 100%)}
+
+/* 顶部 #状态 同源头图 */
+.hero{position:relative;height:222px;overflow:hidden;background:linear-gradient(135deg,#ffe7f4 0%,#e6f4ff 55%,#fff3e9 100%)}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.10) 0%,rgba(255,251,254,.04) 36%,rgba(255,249,252,.62) 74%,#fffafc 100%)}
+.hero-default{position:absolute;inset:0;background:
+  radial-gradient(circle at 78% 18%,rgba(255,255,255,.8) 0 7%,transparent 8%),
+  radial-gradient(circle at 16% 28%,rgba(255,255,255,.55) 0 11%,transparent 12%),
+  radial-gradient(circle at 60% 72%,rgba(255,255,255,.35) 0 16%,transparent 17%),
+  linear-gradient(135deg,#ffe3f1 0%,#e4f3ff 55%,#fff1e7 100%)}
+.hero-default .paw-bg{position:absolute;width:150px;height:150px;color:#fff;opacity:.4;right:8%;top:24%;transform:rotate(18deg)}
+.topbar{position:absolute;z-index:2;top:16px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notice-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;
+  background:linear-gradient(135deg,#54adff 0%,#7fc9ff 100%);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:1.2px;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(84,173,255,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+.notice-chip .paw{width:15px;height:15px;color:#fff}
+.time-chip{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.9);
+  color:#665f72;font-size:11px;font-weight:600;letter-spacing:.1px;white-space:nowrap;box-shadow:0 4px 16px rgba(140,115,140,.12)}
+.time-chip b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;letter-spacing:.3px}
+
+/* 头像 + 标题 */
+.identity{position:relative;z-index:3;display:flex;align-items:flex-end;gap:13px;margin:-46px 24px 0}
+.avatar{width:100px;height:100px;flex:none;border-radius:26px;overflow:hidden;border:5px solid rgba(255,255,255,.97);
+  background:linear-gradient(135deg,#ffe1ef,#dff2ff);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 28px rgba(186,150,183,.28),0 0 0 1px rgba(255,255,255,.9)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar .avatar-paw{width:39px;height:39px;color:#54adff;opacity:.8}
+.headline{flex:1;min-width:0;padding-bottom:2px}
+.headline h1{font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:34px;font-weight:400;line-height:1.2;
+  letter-spacing:.4px;color:#54adff;white-space:normal;overflow-wrap:anywhere;word-break:break-word;
+  text-shadow:0 2px 0 rgba(255,255,255,.85);-webkit-text-stroke:.25px #54adff}
+.game-uid{display:flex;align-items:baseline;gap:5px;margin-top:1px;font-size:10.5px;font-weight:600;letter-spacing:.3px;color:#b09ca8;white-space:nowrap}
+.game-uid b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;font-size:14px;line-height:1.2;letter-spacing:.5px;color:#5c9bcc}
+.subline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:4px}
+.uid-pill{display:inline-flex;align-items:center;height:22px;padding:0 11px;border-radius:999px;color:#fff;font-size:11px;
+  font-weight:700;letter-spacing:.2px;background:linear-gradient(135deg,#54adff,#66baff);white-space:nowrap;
+  box-shadow:0 4px 14px rgba(84,173,255,.25)}
+.new-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border-radius:999px;
+  background:#fff0f5;border:1px solid rgba(241,139,177,.30);color:#e77ea6;font-size:10.5px;font-weight:700;white-space:nowrap}
+.new-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#83cfa2}
+.subtitle{font-size:10.5px;color:#b09ca8;letter-spacing:.1px;white-space:nowrap}
+
+/* 提示行 */
+.hint{margin:10px 24px 0;font-size:10.5px;line-height:1.5;color:#b29fa9;letter-spacing:.1px}
+.hint b{font-weight:600;color:#8aa9c3}
+.hint .hp{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:10px;color:#7aa3c5;word-break:keep-all}
+
+/* 排名提示 */
+.rank-tip{margin:9px 24px 0;padding:9px 13px 8px;border-radius:17px;background:rgba(255,255,255,.74);
+  border:1.5px dashed rgba(190,174,160,.55);box-shadow:0 8px 22px rgba(193,164,185,.09)}
+.rank-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;font-size:11px;font-weight:700;color:#6c6177;letter-spacing:.2px}
+.rank-point{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rank-point i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#54adff}
+.rank-point.mark i{background:#f18bb1}
+.rank-sub{margin-top:4px;font-size:10px;line-height:1.45;color:#b3a4ae}
+.rank-sub b{font-weight:600;color:#8b7b87}
+
+/* 角色网格 */
+.roster{position:relative;margin:10px 24px 0;padding:12px 11px 8px;border-radius:24px;background:rgba(255,255,255,.72);
+  border:2px dashed rgba(190,174,160,.58);box-shadow:0 10px 28px rgba(193,164,185,.10);overflow:hidden}
+.roster > *:not(.wm){position:relative;z-index:1}
+.wm{position:absolute;z-index:0;right:8px;bottom:34px;width:110px;height:110px;color:#e3b6cb;opacity:.17;transform:rotate(18deg);pointer-events:none}
+.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0}
+.panel-icon{width:27px;height:27px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eaf5ff;color:#4ba7fa}
+.panel-icon .paw{width:14px;height:14px}
+.panel-title{font-size:14.5px;font-weight:700;letter-spacing:1px;color:#6c6177;white-space:nowrap}
+.panel-en{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:10.5px;letter-spacing:1.4px;color:#4ba7fa;padding-top:1px}
+.panel-meta{margin-left:auto;max-width:56%;font-size:10px;color:#b3a4ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.char-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:0;row-gap:8px;padding:2px 0 4px}
+.char-item{display:flex;flex-direction:column;align-items:center;min-width:0;--halo1:#e6deea;--halo2:#fff}
+.char-item.star5{--halo1:#f7d98b;--halo2:#fff0be}
+.char-item.star4{--halo1:#cbb9ee;--halo2:#ede4ff}
+.char-item.star3{--halo1:#a5d0ee;--halo2:#e3f5ff}
+.char-item.star2{--halo1:#b9d6bf;--halo2:#e7f4e9}
+.char-item.star1{--halo1:#d5d0d4;--halo2:#f1edef}
+.portrait{position:relative;width:50px;height:50px;padding:2.5px;border-radius:50%;
+  background:linear-gradient(135deg,var(--halo1),var(--halo2));box-shadow:0 3px 8px rgba(165,139,160,.20),0 0 0 1px rgba(255,255,255,.9)}
+.portrait .face{display:block;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center top;background-color:#f5eff7}
+/* 角色名：参考 miao 原版 14px 字号（原版版心 650px，本模板 540px，14×540/650≈11.63px，最终同样输出 1040px 宽） */
+.cname{--cname-size:11.63px;display:flex;align-items:center;justify-content:center;gap:.5px;margin-top:3px;width:100%;min-width:0;
+  font-size:var(--cname-size);font-weight:600;line-height:1.25;color:#5d5668;letter-spacing:-.25px}
+.cname-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.new-char .cname{color:#3f9a77}
+.new-char .portrait{box-shadow:0 3px 8px rgba(165,139,160,.20),0 0 0 1.8px #8bd3a4}
+
+/* 命座数字（圆角正方形，边长与角色名字号一致）：徽标内字号按 miao 原版 12px×scale(0.8)=9.6px 折算到 540 版心≈7.98px */
+.cons{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--cname-size);min-width:var(--cname-size);height:var(--cname-size);padding:0;border-radius:3px;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:7.98px;font-weight:400;line-height:1;text-align:center;color:#fff;
+  box-shadow:0 0 0 1.25px #fff;z-index:2}
+.cons-0{background:#c3b6c0}.cons-1{background:#78c5d2}.cons-2{background:#84c9a1}.cons-3{background:#6bb7db}
+.cons-4{background:#839ae1}.cons-5{background:#ad98e3}.cons-6{background:#ff9d7f}
+.cons.has-ex-cons{background:linear-gradient(135deg,#ff9db2,#ffd275,#8bd4bf,#92b9ff,#c5a1ef)}
+
+/* 群排名角标（左上） */
+.rank-chip{position:absolute;left:-4px;top:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:9px 9px 9px 2px;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9.5px;line-height:16px;text-align:center;color:#fff;
+  box-shadow:0 0 0 1.5px #fff;z-index:2}
+.rank-chip.t-dmg{background:#54adff}
+.rank-chip.t-mark{background:#f18bb1}
+.rank-chip.top{background:linear-gradient(135deg,#f1c363,#e3a640);color:#76510a}
+
+.new-dot{position:absolute;right:-2px;top:-1px;width:9px;height:9px;border-radius:50%;background:#8bd3a4;
+  box-shadow:0 0 0 1.5px #fff;z-index:2}
+
+.legend{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:10px;color:#b3a4ae}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8bd3a4}
+.legend .rk{background:#54adff}
+.legend .mk{background:#f18bb1}
+.legend .sep{color:#d2c4cc;margin:0 2px}
+
+/* 底部 */
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 24px 0;color:#b7a89e;font-size:10px;letter-spacing:.2px}
+.ft .brand{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft .brand .paw{width:14px;height:14px;flex:none}
+.ft .gen{font-size:9.5px;color:#bcaeb6;white-space:nowrap}
+
+/* ===== 黑夜模式配色（覆盖上面的浅色主视觉）===== */
+:root{--blue:#6fc4ff;--pink:#ffadcf;--peach:#ffa98f;--taupe:#9b91a8;--ink:#e5e1ef;--muted:#888198}
+body{background:#0e111a;color:var(--ink)}
+#container{background:linear-gradient(180deg,#0e111a 0%,#0f111c 48%,#13111d 100%)}
+.hero{background:linear-gradient(135deg,#2a1b2d 0%,#162035 55%,#2b1e29 100%)}
+.hero-bg{filter:saturate(.88) brightness(.82)}
+.hero-shade{background:linear-gradient(180deg,rgba(8,10,18,.08) 0%,rgba(10,12,20,.12) 35%,rgba(13,15,24,.64) 72%,#0e111a 100%)}
+.hero-default{background:radial-gradient(circle at 78% 18%,rgba(111,196,255,.18) 0 7%,transparent 8%),radial-gradient(circle at 16% 28%,rgba(255,173,207,.14) 0 11%,transparent 12%),radial-gradient(circle at 60% 72%,rgba(160,125,230,.13) 0 16%,transparent 17%),linear-gradient(135deg,#281d36 0%,#162235 55%,#2a202d 100%)}
+.hero-default .paw-bg{color:#9fd3ff;opacity:.16}
+.time-chip{background:rgba(14,18,30,.68);border-color:rgba(255,255,255,.14);color:#d4cee2;box-shadow:0 4px 16px rgba(0,0,0,.24)}
+.avatar{background:linear-gradient(135deg,#33243a,#1c2a40);box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.12)}
+.avatar .avatar-paw{color:#6fc4ff}
+.headline h1{font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:34px;font-weight:400;line-height:1.2;letter-spacing:.4px;color:#7ac7ff;text-shadow:none;-webkit-text-stroke:0}
+.game-uid{color:#9690aa}
+.game-uid b{color:#a9c9e6}
+.new-pill{background:rgba(255,173,207,.10);border-color:rgba(255,173,207,.30);color:#ffaed0}
+.subtitle{color:#9690aa}
+.hint{color:#8f88a2}
+.hint b{color:#7fb6dd}
+.rank-tip{background:rgba(255,255,255,.035);border-color:rgba(148,132,162,.42);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.rank-title{color:#cec7db}
+.rank-sub{color:#8d86a1}
+.rank-sub b{color:#b7acc8}
+.roster{background:rgba(255,255,255,.045);border-color:rgba(148,132,162,.48);box-shadow:0 10px 28px rgba(0,0,0,.20)}
+.wm{color:#d3a8c5;opacity:.11}
+.panel-icon{background:rgba(84,173,255,.14);color:#79c4ff}
+.panel-title{color:#d7d0e4}
+.panel-en{color:#6fbaff}
+.panel-meta{color:#8e86a2}
+.char-item{--halo1:#4b4a63;--halo2:#2d2c3d}
+.char-item.star5{--halo1:#f7d584;--halo2:#dba747}
+.char-item.star4{--halo1:#c2a6f0;--halo2:#917bd8}
+.char-item.star3{--halo1:#98c9ef;--halo2:#6a9ed0}
+.char-item.star2{--halo1:#90cba0;--halo2:#64997c}
+.char-item.star1{--halo1:#9c95a8;--halo2:#6d667a}
+.portrait{box-shadow:0 3px 8px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.12)}
+.portrait .face{background-color:#1f2030}
+.cname{color:#dad4e6}
+.new-char .cname{color:#8bd8ad}
+.new-char .portrait{box-shadow:0 3px 8px rgba(0,0,0,.38),0 0 0 1.8px #8bd3a4,0 0 12px rgba(139,211,164,.25)}
+.cons,.rank-chip,.new-dot{box-shadow:0 0 0 1.5px #111420}
+.cons-0{background:#82768f}
+.new-dot{background:#8bd3a4}
+.legend{color:#8e86a2}
+.legend .sep{color:#5d576e}
+.ft{color:#8a819b}
+.ft .gen{color:#7d768f}
+</style>
+</head>
+<body {{sys.scale}}>
+{{set demo = (chars && chars[0] && chars[0].abbr) || '雷神' }}
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="notice-chip"><span class="paw"></span><span>面板列表</span></div>
+      <div class="time-chip"><b>{{view.timeLabel}}</b></div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="avatar">{{if avatarDataUrl}}<img src="{{avatarDataUrl}}" alt="">{{else}}<span class="paw avatar-paw"></span>{{/if}}</div>
+    <div class="headline">
+      <h1 style="font-size:{{view.nameSize}}px">{{view.userName}}</h1>
+      <div class="game-uid"><span>游戏UID</span><b>{{uid}}</b></div>
+      <div class="subline">
+        {{if view.newCount}}<span class="new-pill"><i></i>本次更新 {{view.newCount}}</span>{{/if}}
+        <span class="subtitle">{{servName}} · 共 {{view.total}} 位角色</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">你可以使用 <b>#{{demo}}面板</b> · <b>#{{demo}}伤害</b> · <b>#{{demo}}圣遗物</b> 查看角色详情</div>
+
+  {{if groupRank}}
+  <div class="rank-tip">
+    {{if allowRank}}
+    <div class="rank-title">
+      <span class="rank-point"><i></i>综合练度排名</span>
+      <span class="rank-point mark"><i></i>圣遗物评分排名</span>
+    </div>
+    <div class="rank-sub">本群内 {{rankCfg.time}} 后，通过 <b>#面板</b> 命令查看过的角色数据</div>
+    {{else}}
+    <div class="rank-sub">本面板暂未参与排名，参与要求：{{rankCfg.limitTxt}}</div>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <div class="roster">
+    <span class="paw wm"></span>
+    <div class="panel-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="panel-title">角色一览</span>
+      <span class="panel-en">ROSTER</span>
+      <span class="panel-meta">{{if msg}}{{msg}} · {{/if}}共 {{view.total}} 位</span>
+    </div>
+
+    <div class="char-grid">
+      {{each chars char}}
+      <div class="char-item star{{char.star}} {{char.isNew && hasNew ? 'new-char' : ''}}">
+        <div class="portrait">
+          <span class="face" style="background-image:url('{{_res_path}}{{char.face}}')"></span>
+          {{if groupRank && char.groupRank}}<span class="rank-chip t-{{char.groupRank.rankType}} {{char.groupRank.rank <= 3 ? 'top' : ''}}">{{char.groupRank.rank}}</span>{{/if}}
+          {{if char.isNew && hasNew}}<span class="new-dot"></span>{{/if}}
+        </div>
+        <div class="cname"><span class="cname-text">{{char.abbr}}</span><span class="cons cons-{{char.cons}} {{char.exCons ? 'has-ex-cons' : ''}}">{{char.cons}}</span></div>
+      </div>
+      {{/each}}
+    </div>
+
+    {{if hasNew}}
+    <div class="legend"><i></i><span>本次更新角色</span></div>
+    {{/if}}
+    {{if groupRank && allowRank}}
+    <div class="legend"><i class="rk"></i><span>综合练度</span><i class="mk" style="margin-left:6px"></i><span>圣遗物评分</span><span class="sep">/</span><span>左上角数字为群内排名</span></div>
+    {{/if}}
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>角色面板列表 · {{servName}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

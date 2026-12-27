@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ commonCss}}
+.hero-copy h1{font-size:30px}
+.rank-rules{margin:11px 20px 0;padding:10px 12px;border-radius:15px;background:rgba(255,255,255,.035);border:1px dashed rgba(148,132,162,.30);font-size:9px;line-height:1.6;color:#9089a5}
+.rank-rules b{color:#a9cbe3;font-weight:600}
+.rank-rules .rule-line{margin-top:2px}
+.rank-row{display:grid;grid-template-columns:22px 30px minmax(0,1fr) auto 84px 80px 74px;align-items:center;column-gap:4px;min-height:54px;margin-top:7px;padding:6px 7px;border-radius:16px;background:rgba(255,255,255,.043);border:1.5px dashed rgba(148,132,162,.36);box-shadow:0 7px 17px rgba(0,0,0,.14);overflow:hidden}
+.rank-row:first-of-type{margin-top:11px}
+.rank-row.top{border-color:rgba(243,210,122,.35);background:linear-gradient(135deg,rgba(243,210,122,.075),rgba(255,255,255,.035))}
+.rank-no{display:flex;align-items:center;justify-content:center;min-width:0}
+.rank-no b{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:22px;padding:0 2px;border-radius:8px;background:rgba(255,255,255,.07);color:#b8b0c9;font-family:"Gugi",sans-serif;font-size:12px;font-weight:400;white-space:nowrap}
+.rank-no.top b{background:linear-gradient(135deg,#f3d27a,#ffaccc);color:#3f2a20;box-shadow:0 3px 9px rgba(243,210,122,.2)}
+.rank-face{width:30px;height:30px;border-radius:8px;border:1.5px solid #b99bea;overflow:hidden;background:#1b2033}
+.rank-face.star5{border-color:#e8c878}
+.rank-face .img{display:block;width:100%;height:100%;background-size:cover;background-position:center top;background-repeat:no-repeat}
+.rank-id{min-width:0;line-height:1.2}
+.rank-name{display:flex;align-items:center;gap:3px;min-width:0}
+.rank-name em{flex:none;font-style:normal;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8px;line-height:1.2;color:#ffd484;border:1px solid rgba(255,212,132,.28);background:rgba(255,212,132,.08);border-radius:4px;padding:1px 2px}
+.rank-name strong{min-width:0;font-size:10.5px;font-weight:700;color:#f0ebfa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-uid{display:block;margin-top:2px;font-family:"Gugi",sans-serif;font-size:7.5px;color:#8f88a2;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-talents{display:flex;align-items:center;gap:2px}
+.talent-piece{position:relative;flex:none;width:20px;height:20px;border-radius:50%;background:#1a1f31 center/contain no-repeat;border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.talent-piece .img{position:absolute;inset:0;display:block;background-size:contain;background-position:center;background-repeat:no-repeat;opacity:.92}
+.talent-piece b{position:absolute;left:50%;bottom:0;transform:translate(-50%,1px);padding:0 2px;border-radius:3px;background:rgba(8,10,18,.8);font-family:"Gugi",sans-serif;font-size:7px;font-weight:400;line-height:1.25;color:#d6cee5}
+.talent-piece.plus b{color:#8ce3a8}.talent-piece.crown b{color:#ffd484}
+.rank-weapon,.rank-artis{display:flex;align-items:center;gap:4px;min-width:0}
+.rank-weapon .ricon{flex:none;width:26px;height:26px;border-radius:7px;border:1px solid #d8b86f;background:#1b2033 center/contain no-repeat}
+.rank-artis .thumbs{flex:none;display:flex;align-items:center}
+.rank-artis .thumbs i{display:block;width:22px;height:22px;border-radius:6px;border:1px solid #b99bea;background:#1b2033 center/cover no-repeat}
+.rank-artis .thumbs i+i{margin-left:-7px;border-color:#d8b86f}
+.rank-weapon .wcopy,.rank-artis .acopy{min-width:0;flex:1;line-height:1.25}
+.rank-weapon .wcopy strong,.rank-artis .acopy strong{display:block;font-size:8.5px;font-weight:600;color:#d4cde2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-weapon .wcopy small,.rank-artis .acopy small{display:block;margin-top:1px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:7.5px;color:#8e86a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-weapon .wcopy small b,.rank-artis .acopy small b{font-family:"Noto Sans CJK SC",sans-serif;font-weight:600;color:#ffd484}
+.rank-artis .acopy .mc{display:inline-block;padding:0 3px;border-radius:3px;background:var(--grade-bg,rgba(255,173,207,.13));border:1px solid var(--grade-bd,transparent);color:var(--grade,#ffbfe0);font-family:"Gugi",sans-serif;font-weight:400;text-shadow:var(--grade-shadow,none);box-shadow:var(--grade-box,none)}
+.rank-dmg{min-width:0;text-align:right;line-height:1.2}
+.rank-dmg strong{display:block;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:10.5px;font-weight:400;color:#ffd484;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-dmg span{display:block;margin-top:1px;font-size:7.5px;line-height:1.3;color:#8f88a2;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero short">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="chip"><span class="paw"></span><span>群角色排行</span></div>
+      <div class="time-chip">{{view.gameLabel}} · {{view.groupRank ? '群排名' : '排行'}}</div>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-kicker">GROUP RANKING</div>
+      <h1>{{view.title}}</h1>
+      <div class="hero-sub">共 {{view.list.length}} 条记录{{if view.mode}} · {{view.mode}}{{/if}}</div>
+    </div>
+  </div>
+
+  <div class="rank-rules">
+    <div class="rule-line"><b>综合练度：</b>以期望伤害排序的群内排名；<b>圣遗物评分：</b>线性评分，仅供娱乐参考。</div>
+    <div class="rule-line"><b>排名范围：</b>本群内{{if view.rankTime}} / {{view.rankTime}} 后{{/if}}主动通过 {{view.gameHash}}面板 查看过的面板数据{{if view.rankLimit}} / 参与条件：{{view.rankLimit}}{{/if}}{{if view.rankNumber}} / 人数：{{view.rankNumber}}{{/if}}</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="panel-title">{{view.title}}</span>
+      <span class="panel-en">LEADERBOARD</span>
+      <span class="panel-meta">TOP {{view.list.length}}</span>
+    </div>
+    {{if view.list.length}}
+    {{each view.list ds idx}}
+    <div class="rank-row{{if idx < 3 && !ds.isMax}} top{{/if}}">
+      <div class="rank-no{{if idx < 3 && !ds.isMax}} top{{/if}}"><b>{{ds.isMax ? 'MAX' : (idx + 1)}}</b></div>
+      <div class="rank-face star{{ds.star}}"><span class="img" style="background-image:url('{{_imgUrl(ds.face)}}')"></span></div>
+      <div class="rank-id">
+        <div class="rank-name"><em>{{ds.cons}}{{ds.exCons ? '+' : ''}}命</em><strong title="{{ds.name}}">{{ds.name}}</strong></div>
+        <span class="rank-uid">UID {{ds.uid}}</span>
+      </div>
+      <div class="rank-talents">
+        {{each ds.talents t}}
+        <span class="talent-piece{{if t.plus}} plus{{/if}}{{if t.crown}} crown{{/if}}" title="{{t.label}}"><span class="img" style="background-image:url('{{_imgUrl(t.icon)}}')"></span><b>{{t.level}}</b></span>
+        {{/each}}
+      </div>
+      <div class="rank-weapon">
+        {{if ds.weapon}}
+        <span class="ricon" style="background-image:url('{{_imgUrl(ds.weapon.img)}}')"></span>
+        <span class="wcopy"><strong title="{{ds.weapon.displayName}}">{{ds.weapon.displayName}}</strong><small><b>精{{ds.weapon.affix}}</b> Lv.{{ds.weapon.level}}</small></span>
+        {{/if}}
+      </div>
+      <div class="rank-artis">
+        <span class="thumbs">
+          {{each ds.artisImgs img idx}}{{if idx < 2}}<i style="background-image:url('{{_imgUrl(img)}}')"></i>{{/if}}{{/each}}
+        </span>
+        <span class="acopy"><strong title="{{ds.artisName}}">{{ds.artisName || '圣遗物'}}</strong><small><b class="mc grade-{{ds.markClass}}">{{ds.markClass}}</b> {{ds.marks}}</small></span>
+      </div>
+      <div class="rank-dmg">
+        <strong>{{ds.dmgAvg || '-'}}</strong>
+        <span>{{ds.dmgTitle || '期望伤害'}}</span>
+      </div>
+    </div>
+    {{/each}}
+    {{else}}
+    <div class="empty">暂无排行数据</div>
+    {{/if}}
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>角色排行 · {{view.gameLabel}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

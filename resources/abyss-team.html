@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ fontFaces}}
+{{@ commonCss}}
+:root{--paw:url("{{@ pawUri}}")}
+
+.floor-card .floor-head{display:flex;align-items:center;gap:7px;padding-bottom:8px;border-bottom:1px dashed rgba(148,132,162,.32);min-width:0}
+.floor-badge{display:inline-flex;align-items:baseline;gap:2px;font-size:15px;font-weight:700;letter-spacing:.5px;color:#d7d0e4;white-space:nowrap}
+.floor-badge b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;font-size:19px;color:#7ac7ff;margin-right:2px}
+.floor-sub{margin-left:auto;flex:none;font-size:10px;color:#8e86a2;white-space:nowrap}
+
+.lineup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px;padding:7px;border-radius:15px;background:rgba(13,17,29,.50);border:1px solid rgba(255,255,255,.055)}
+.half{min-width:0}
+.half-head{display:flex;align-items:center;gap:5px;margin-bottom:4px;min-width:0;white-space:nowrap}
+.half-name{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.half-name i{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor}
+.half.up .half-name{color:#8ecfff}.half.down .half-name{color:#ffadcf}
+.half-count{margin-left:auto;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8.5px;color:#9189a5;overflow:hidden;text-overflow:ellipsis}
+.members{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:start}
+.unit{display:flex;flex-direction:column;align-items:center;min-width:0}
+.unit .portrait{width:38px;height:38px}
+.unit .cons{position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:4px;font-size:8px;box-shadow:0 0 0 1.5px #111420}
+.unit .lvb{bottom:-4px;height:11px;line-height:11px;padding:0 3px;font-size:7px}
+.unit-name{margin-top:7px;max-width:100%;font-size:10px;font-weight:700;line-height:1.2;color:#e2dcec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit.missing .portrait{filter:saturate(.55) brightness(.78);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.unit.missing .unit-name{color:#9d94ab;font-weight:600}
+.unowned{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);height:12px;padding:0 4px;border-radius:999px;background:#2b2131;color:#d7a4b6;
+  font-size:7px;line-height:12px;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.07);z-index:2}
+.face-empty{display:block;width:100%;height:100%;border-radius:9px;background:#1b2435;color:#6fc4ff}
+
+.lineup-empty{grid-column:1/-1;padding:10px 0;text-align:center;color:#8f88a2;font-size:10px}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="notice-chip"><span class="paw"></span><span>{{view.chip}}</span></div>
+      <div class="time-chip"><b>本期 · 组队推荐</b></div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="emblem-wrap">
+      <div class="emblem">
+        {{if view.heroIcon}}<span class="img" style="background-image:url('{{_imgUrl(view.heroIcon)}}')"></span>{{else}}<span class="paw emblem-paw"></span>{{/if}}
+      </div>
+      <span class="emblem-badge">{{view.badge}}</span>
+    </div>
+    <div class="headline">
+      <h1>{{view.title}}</h1>
+      {{if view.uid}}<div class="game-uid"><span>游戏 UID</span><b>{{view.uid}}</b></div>{{/if}}
+      <div class="subline">
+        <span class="version-pill"><i></i>本期深渊</span>
+        <span class="subtitle">上半 + 下半 · 共 {{view.teamCount}} 套方案</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">按当期深渊出场数据 × 你的角色练度综合排序 · <b>仅供参考</b></div>
+
+  <div class="summary">
+    <div class="metric blue">
+      <span class="label"><i></i>覆盖层数</span>
+      <strong>{{view.floorCount}}<small>层</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+    <div class="metric pink">
+      <span class="label"><i></i>配队方案</span>
+      <strong>{{view.teamCount}}<small>套</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+    <div class="metric gold">
+      <span class="label"><i></i>涉及角色</span>
+      <strong>{{view.charCount}}<small>位</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="section-title">配队推荐</span>
+      <span class="section-en">TEAM LINEUPS</span>
+      <span class="section-meta">共 {{view.teamCount}} 套 · {{view.floorCount}} 层</span>
+    </div>
+
+    {{each view.floors floor}}
+    <div class="panel floor-card">
+      <span class="paw wm"></span>
+      <div class="floor-head">
+        <span class="floor-badge"><b>{{floor.key}}</b>层</span>
+        <span class="floor-sub">推荐 {{floor.teams.length}} 套阵容</span>
+      </div>
+
+      {{each floor.teams team}}
+      <div class="lineup">
+        <div class="half up">
+          <div class="half-head"><span class="half-name"><i></i>上半</span><span class="half-count">{{team.up.countLabel}} 次记录</span></div>
+          <div class="members">
+            {{each team.up.teamArr id}}
+            {{set a = avatars[id] || {} }}
+            {{set star = a.star == 4 ? 4 : (a.star == 3 ? 3 : 5) }}
+            <div class="unit star{{star}} {{a.level ? '' : 'missing'}}">
+              <div class="portrait">
+                {{if a.face}}<span class="face" style="background-image:url('{{_imgUrl(a.face)}}')"></span>{{else}}<span class="paw face-empty"></span>{{/if}}
+                {{if a.level}}<span class="lvb">Lv{{a.level}}</span>{{else}}<span class="unowned">未拥有</span>{{/if}}
+                {{if a.level}}<span class="cons c{{a.cons != null ? a.cons : 0}}">{{a.cons != null ? a.cons : 0}}</span>{{/if}}
+              </div>
+              <div class="unit-name" title="{{a.name || ''}}">{{a.name || '角色'}}</div>
+            </div>
+            {{/each}}
+          </div>
+        </div>
+        <div class="half down">
+          <div class="half-head"><span class="half-name"><i></i>下半</span><span class="half-count">{{team.down.countLabel}} 次记录</span></div>
+          <div class="members">
+            {{each team.down.teamArr id}}
+            {{set a = avatars[id] || {} }}
+            {{set star = a.star == 4 ? 4 : (a.star == 3 ? 3 : 5) }}
+            <div class="unit star{{star}} {{a.level ? '' : 'missing'}}">
+              <div class="portrait">
+                {{if a.face}}<span class="face" style="background-image:url('{{_imgUrl(a.face)}}')"></span>{{else}}<span class="paw face-empty"></span>{{/if}}
+                {{if a.level}}<span class="lvb">Lv{{a.level}}</span>{{else}}<span class="unowned">未拥有</span>{{/if}}
+                {{if a.level}}<span class="cons c{{a.cons != null ? a.cons : 0}}">{{a.cons != null ? a.cons : 0}}</span>{{/if}}
+              </div>
+              <div class="unit-name" title="{{a.name || ''}}">{{a.name || '角色'}}</div>
+            </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="notice">
+    <div class="notice-head"><span class="paw"></span><span>配队说明</span></div>
+    <ul>
+      <li>阵容来自<strong>提瓦特小助手</strong>的深渊出场统计，样本为参与统计的玩家</li>
+      <li>月初 / 月中深渊刚刷新时数据可能不足，等待几天后会逐步稳定</li>
+      <li>可用方案少于 4 组时，会用包含未持有角色的方案补齐；<strong>配队仅供参考</strong>，请按账号实际情况调整</li>
+      <li>角色头像、命座与等级来自你当前的本地面板数据；未拥有角色会降低亮度显示</li>
+    </ul>
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>深渊配队 · 本期推荐</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

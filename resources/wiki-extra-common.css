@@ -1,0 +1,130 @@
+/* WIKI 扩展主题：不改原版模板结构与排布，只覆盖深夜 neko 配色。 */
+
+body.neko-wiki { background:#0e111a !important; color:#e5e1ef !important; }
+body.neko-wiki .container { background-color:#0e111a !important; color:#e5e1ef !important; }
+body.neko-wiki .copyright { color:#817a95 !important; text-shadow:none !important; font-size:12px !important; }
+body.neko-wiki .copyright .version { color:#7ac7ff; }
+body.neko-wiki .cont,
+body.neko-wiki .cont-bg {
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.03)) !important;
+  box-shadow:0 0 0 1px rgba(148,132,162,.22) inset,0 8px 22px rgba(0,0,0,.18) !important;
+  color:#e5e1ef !important;
+}
+body.neko-wiki .cont .cont-title { color:#7ac7ff !important; background:rgba(8,12,22,.52) !important; }
+body.neko-wiki .cont .cont-title span { color:#978fa9 !important; }
+
+/* ===== calendar ===== */
+body.wiki-calendar { background:#09101c !important; }
+body.wiki-calendar .container {
+  background-color:#0d1422 !important;
+  background-image:radial-gradient(circle at 10% 4%,rgba(111,196,255,.14) 0,transparent 25%),radial-gradient(circle at 90% 10%,rgba(255,173,207,.11) 0,transparent 24%),linear-gradient(180deg,#0d1525 0%,#0b1220 55%,#10111b 100%) !important;
+}
+body.wiki-calendar .calendar { box-shadow:0 0 0 10px rgba(5,8,15,.55),0 16px 40px rgba(0,0,0,.32); }
+body.wiki-calendar .cal-bg .tr.thead { background:rgba(6,10,18,.90); }
+body.wiki-calendar .cal-bg td { box-shadow:0 0 1px 0 rgba(148,132,162,.35); }
+body.wiki-calendar .cal-bg td.date.current-date { background:linear-gradient(135deg,#2f9fea,#6fc4ff); border-color:#8fd3ff; color:#06111e; }
+body.wiki-calendar .cal-bg td.date.current-date span.date-week { color:#06111e; }
+body.wiki-calendar .cal-bg td.line { background:rgba(9,13,24,.56); }
+body.wiki-calendar .cal-bg td.line.current-date { background:rgba(111,196,255,.14); }
+body.wiki-calendar .cal-bg .card .char-name { background:rgba(16,20,34,.92); color:#efeaf8; }
+body.wiki-calendar .cal-list .cal-item { background:rgba(18,22,36,.93); color:#eee8f8; }
+body.wiki-calendar .cal-list .cal-item:after { box-shadow:0 0 1px 0 rgba(255,255,255,.20) inset,0 0 3px 0 rgba(0,0,0,.4); }
+body.wiki-calendar .cal-list .cal-item .info { background-image:linear-gradient(to right,rgba(18,22,36,.98),rgba(18,22,36,.94) 68%,rgba(18,22,36,0) 100%); }
+body.wiki-calendar .cal-list .cal-item span { color:#a59db8; }
+body.wiki-calendar .cal-list .cal-item.type-normal .info { color:#d3cbe2; }
+body.wiki-calendar .cal-abyss-cont .cal-item::before { background:#7ac7ff; }
+body.wiki-calendar .now-time span { color:#c9e7ff; background:rgba(8,12,22,.82); border-color:rgba(111,196,255,.55); }
+body.wiki-calendar .calendar .now-line { background:#7ac7ff; box-shadow:0 0 7px 0 #7ac7ff; }
+body.wiki-calendar .calendar .now-line::after { border-bottom-color:#7ac7ff; }
+body.wiki-calendar .calendar .now-line.line2 { background:#ffadcf; box-shadow:none; }
+body.wiki-calendar .daily-talent { background:rgba(255,255,255,.043); box-shadow:0 8px 22px rgba(0,0,0,.16); }
+body.wiki-calendar .daily-talent .card .weekly { background-color:#192139; }
+
+/* ===== today-material ===== */
+body.wiki-today-material { background:#0e111a !important; }
+body.wiki-today-material .container {
+  background-color:#0e111a !important;
+  background-image:radial-gradient(circle at 85% 0,rgba(111,196,255,.10),transparent 28%),linear-gradient(180deg,#101622 0%,#0e111a 60%,#13111d 100%) !important;
+}
+body.wiki-today-material .base_info { color:#c5bdd6 !important; }
+body.wiki-today-material .base_info .id::before { background:#7ac7ff; }
+body.wiki-today-material .city-cont { background:rgba(255,255,255,.043); box-shadow:0 0 0 1px rgba(148,132,162,.25) inset,0 10px 24px rgba(0,0,0,.18); }
+body.wiki-today-material .cont-title { background:linear-gradient(90deg,rgba(111,196,255,.18),rgba(255,173,207,.10)); border-bottom-color:rgba(148,132,162,.25); }
+body.wiki-today-material .tab-item-text { color:#d9d2e7; }
+body.wiki-today-material .tab-item-icon { background:#1b2033; }
+body.wiki-today-material .tab-line { background:rgba(148,132,162,.28); }
+body.wiki-today-material .ele_box .ele_name { color:#9ed4ff; }
+body.wiki-today-material .ele_box .ele_img .img_item { background-image:none; background-color:rgba(255,255,255,.055); border-radius:8px; }
+body.wiki-today-material .item { background:#171c2c; box-shadow:0 4px 10px rgba(0,0,0,.22); }
+body.wiki-today-material .role_box { background:#171c2c; }
+body.wiki-today-material .talent { color:#d2cae1; }
+body.wiki-today-material .talent-item { box-shadow:0 0 1px 0 rgba(255,255,255,.20); }
+body.wiki-today-material .talent-item.talent-plus { color:#7ad6ff; }
+body.wiki-today-material .talent-item.talent-crown { background:#f3d27a; color:#33200a; }
+body.wiki-today-material .bg5 { background-image:linear-gradient(145deg,rgba(243,210,122,.28),rgba(255,173,207,.12)); }
+body.wiki-today-material .bg4 { background-image:linear-gradient(145deg,rgba(190,156,255,.25),rgba(255,255,255,.05)); }
+body.wiki-today-material .bg3 { background-image:linear-gradient(145deg,rgba(111,196,255,.22),rgba(255,255,255,.05)); }
+body.wiki-today-material .bg2 { background-image:linear-gradient(145deg,rgba(145,217,230,.16),rgba(255,255,255,.04)); }
+body.wiki-today-material .bg1 { background-image:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03)); }
+body.wiki-today-material .weapon_role_box { background:#171c2c; box-shadow:0 2px 6px rgba(0,0,0,.22); }
+body.wiki-today-material .weapon_role_box .desc_1 { background:rgba(10,14,24,.90); color:#d9d2e7; }
+body.wiki-today-material .role_name { color:#d6cfe5; }
+body.wiki-today-material .weapon_user { background:#1b2236; border-color:rgba(111,196,255,.55); }
+body.wiki-today-material .explain { color:#8f88a2; }
+
+/* ===== character-wiki / character-material ===== */
+body.wiki-character-wiki .container,
+body.wiki-character-material .container {
+  background-color:#0e111a !important;
+  background-image:radial-gradient(circle at 88% 4%,rgba(111,196,255,.13),transparent 26%),radial-gradient(circle at 12% 22%,rgba(255,173,207,.08),transparent 22%),linear-gradient(180deg,#101522 0%,#0e111a 62%,#14111e 100%) !important;
+}
+body.wiki-character-wiki .char-name,
+body.wiki-character-material .char-name { color:#8ed0ff; }
+body.wiki-character-wiki .detail ul.char-attr li strong,
+body.wiki-character-material .detail ul.char-attr li strong { color:#ffd484 !important; }
+body.wiki-character-wiki .detail ul.char-attr li span,
+body.wiki-character-material .detail ul.char-attr li span { color:#e5e1ef !important; }
+body.wiki-character-wiki .talent-notice strong,
+body.wiki-character-material .talent-notice strong { color:#ffadcf; }
+body.wiki-character-wiki .char-holding .cons-title,
+body.wiki-character-material .char-holding .cons-title { color:#7ac7ff; }
+body.wiki-character-wiki .avg-label-level,
+body.wiki-character-wiki .avg-label-cons,
+body.wiki-character-wiki .char-pct span,
+body.wiki-character-material .avg-label-level,
+body.wiki-character-material .avg-label-cons,
+body.wiki-character-material .char-pct span { color:#7ac7ff; }
+body.wiki-character-wiki .item-value,
+body.wiki-character-material .item-value { color:#e5e1ef !important; }
+body.wiki-character-wiki .weapon-list .item,
+body.wiki-character-wiki .artis-list .item { background:rgba(255,255,255,.035); border-radius:10px; }
+
+/* ===== character-talent ===== */
+body.wiki-character-talent .container { background-color:#0e111a !important; background-image:none !important; }
+body.wiki-character-talent .head-box { box-shadow:0 10px 30px rgba(0,0,0,.35); }
+body.wiki-character-talent .data-box {
+  background:rgba(18,22,36,.88) !important;
+  box-shadow:0 0 0 1px rgba(148,132,162,.28) inset,0 8px 22px rgba(0,0,0,.28);
+  color:#e5e1ef !important;
+}
+body.wiki-character-talent .data-box .tab-label { background:linear-gradient(135deg,#2f9fea,#6fc4ff) !important; color:#fff !important; box-shadow:0 4px 12px rgba(84,173,255,.22); }
+body.wiki-character-talent .data-box .label { color:#ada5c0 !important; }
+body.wiki-character-talent .talent-box.elem-bg {
+  background-color:#141927 !important;
+  background-image:radial-gradient(circle at 92% 4%,rgba(111,196,255,.10),transparent 24%),linear-gradient(160deg,#171c2c 0%,#121522 58%,#1b1426 100%) !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.24) !important;
+}
+body.wiki-character-talent .talent-box .talent-detail { background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015)) !important; }
+body.wiki-character-talent .talent-name { color:#7ac7ff !important; }
+body.wiki-character-talent .talent-desc { color:#d9d2e7; }
+body.wiki-character-talent .talent-desc nobr { color:#ffd484 !important; background:rgba(243,210,122,.08); }
+body.wiki-character-talent .talent-desc h3 { color:#8ecbff !important; }
+body.wiki-character-talent .talent-desc i { color:#a69dbb !important; }
+body.wiki-character-talent .talent-common-info > div strong { color:#ffd484 !important; background:rgba(0,0,0,.28); }
+body.wiki-character-talent .talent-common-info > div span { background:rgba(255,255,255,.08) !important; color:#ded7ec !important; }
+body.wiki-character-talent .talent-table .th { color:#d7d0e4; }
+body.wiki-character-talent .talent-table .td { color:#eae4f4; }
+body.wiki-character-talent .talent-table .talent-name span.unit { color:#9991ad; }
+body.wiki-character-talent .cons-divider span { color:#ffadcf !important; }
+body.wiki-character-talent .cons-divider::before,
+body.wiki-character-talent .cons-divider::after { border-bottom-color:rgba(255,173,207,.35); }

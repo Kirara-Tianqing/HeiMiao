@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ commonCss}}
+#container{padding-bottom:16px}
+.cc-art{position:relative;width:540px;height:540px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a3354 0%,#121724 58%,#0e111a 100%)}
+.cc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;filter:saturate(1) brightness(.9)}
+.cc-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,18,.36) 0%,rgba(8,10,18,0) 22%,rgba(8,10,18,.1) 56%,rgba(13,15,24,.8) 82%,#0e111a 100%)}
+.cc-top{position:absolute;z-index:2;top:16px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cc-title{position:absolute;z-index:3;left:24px;right:24px;bottom:18px;min-width:0}
+.cc-title .kicker{font-family:"Gugi",sans-serif;font-size:9.5px;letter-spacing:1.7px;color:#8ecbff;margin-bottom:2px}
+.cc-title h1{font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:42px;font-weight:400;line-height:1.18;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;margin-top:5px;font-size:10.5px;font-weight:600;color:#d9d2e7;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cc-meta .tag{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:999px;background:rgba(14,18,30,.56);border:1px solid rgba(255,255,255,.16);font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;color:#ffd484;font-size:10.5px;white-space:nowrap}
+.cc-sheet{position:relative;z-index:4;margin:-6px 20px 0}
+.cc-weapon{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:18px;background:rgba(255,255,255,.055);border:1.5px dashed rgba(148,132,162,.42);box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.cc-wicon{flex:none;width:50px;height:50px;border-radius:13px;border:1.5px solid #e8c878;background:#1b2033;padding:4px;overflow:hidden}
+.cc-wicon .img{display:block;width:100%;height:100%;border-radius:9px;background-size:contain;background-position:center;background-repeat:no-repeat}
+.cc-wcopy{min-width:0}
+.cc-wcopy strong{display:block;font-size:13px;font-weight:700;color:#f0ebfa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-wcopy span{display:block;margin-top:2px;font-size:9.5px;color:#9b92b0}
+.cc-wcopy b{font-family:"Gugi",sans-serif;font-weight:400;color:#ffd484}
+.cc-row{display:flex;gap:8px;margin-top:8px}
+.cc-box{flex:1;min-width:0;padding:10px 11px;border-radius:17px;background:rgba(255,255,255,.043);border:1.5px dashed rgba(148,132,162,.38)}
+.cc-box .lbl{font-size:9.5px;font-weight:700;letter-spacing:.5px;color:#9b91a8;margin-bottom:6px}
+.cc-talents{display:flex;gap:7px;align-items:center}
+.cc-talent{position:relative;flex:none;width:38px;height:38px;border-radius:11px;background:#191f31;border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.cc-talent .img{position:absolute;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat}
+.cc-talent span{position:absolute;right:2px;bottom:1px;font-family:"Gugi",sans-serif;font-size:10px;color:#fff;text-shadow:0 1px 3px #000}
+.cc-talent.plus span{color:#7fe3a4}.cc-talent.crown span{color:#ffd484}
+.cc-artis-row{display:flex;gap:5px;align-items:center}
+.cc-arti{position:relative;flex:none;width:36px;height:36px;border-radius:10px;border:1px solid #d8b86f;background:#1b2033 center/cover no-repeat;overflow:hidden}
+.cc-arti.empty{border-color:rgba(148,132,162,.25);background:rgba(255,255,255,.03)}
+.cc-arti span{position:absolute;right:1px;bottom:1px;padding:0 3px;border-radius:4px;background:rgba(8,10,18,.8);font-family:"Gugi",sans-serif;font-size:8px;color:#d9d2e7}
+.cc-artis-name{margin-top:7px;font-size:9.5px;color:#c4bcd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-nodata{padding:28px 18px;text-align:center;font-size:11px;line-height:1.6;color:#b9b1c9;border-radius:18px;background:rgba(255,255,255,.05);border:1.5px dashed rgba(148,132,162,.4)}
+.cc-source{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:11px 24px 0;font-size:9px;color:#8a819b}
+.cc-source span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="cc-art">
+    {{if view.bg}}<img class="cc-bg" src="{{_imgUrl(view.bg)}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="cc-shade"></div>
+    <div class="cc-top">
+      <div class="chip"><span class="paw"></span><span>角色卡片</span></div>
+      <div class="time-chip">{{view.gameLabel}} · 角色展示</div>
+    </div>
+    <div class="cc-title">
+      <div class="kicker">CHARACTER CARD</div>
+      <h1>{{view.title}}</h1>
+      <div class="cc-meta">
+        <span class="tag">Lv.{{view.level || '-'}}</span>
+        {{if view.cons !== ''}}<span class="tag">{{view.cons}}{{view.exCons ? '+' : ''}}命</span>{{/if}}
+        {{if view.fetter}}<span class="tag">好感 {{view.fetter}}</span>{{/if}}
+        {{if view.uid}}<span>UID {{view.uid}}</span>{{/if}}
+      </div>
+    </div>
+  </div>
+
+  <div class="cc-sheet">
+    {{if view.hasInfo}}
+    {{if view.weapon}}
+    <div class="cc-weapon">
+      <div class="cc-wicon"><span class="img" style="background-image:url('{{_imgUrl(view.weapon.img)}}')"></span></div>
+      <div class="cc-wcopy">
+        <strong>{{view.weapon.displayName}}</strong>
+        <span><b>精{{view.weapon.affix}}</b> · Lv.{{view.weapon.level}} · {{view.weapon.star}} 星</span>
+      </div>
+    </div>
+    {{/if}}
+    <div class="cc-row">
+      <div class="cc-box">
+        <div class="lbl">天赋</div>
+        {{if view.talents.length}}
+        <div class="cc-talents">
+          {{each view.talents t}}
+          <div class="cc-talent{{if t.plus}} plus{{/if}}{{if t.crown}} crown{{/if}}" title="{{t.key}}">
+            <span class="img" style="background-image:url('{{_imgUrl(t.icon)}}')"></span><span>{{t.level}}</span>
+          </div>
+          {{/each}}
+        </div>
+        {{else}}
+        <div class="muted" style="font-size:9.5px">请绑定CK以获取天赋信息</div>
+        {{/if}}
+      </div>
+      <div class="cc-box">
+        <div class="lbl">圣遗物</div>
+        <div class="cc-artis-row">
+          {{each view.artis a}}
+          {{if a}}<div class="cc-arti" style="background-image:url('{{_imgUrl(a.img)}}')"><span>{{a.level}}</span></div>{{else}}<div class="cc-arti empty"></div>{{/if}}
+          {{/each}}
+        </div>
+        <div class="cc-artis-name">{{view.artisSetName}}</div>
+      </div>
+    </div>
+    {{else}}
+    <div class="cc-nodata">{{view.noInfo}}</div>
+    {{/if}}
+  </div>
+
+  <div class="cc-source">
+    <span>{{if view.hasInfo}}数据源：{{view.sourceText || '未知'}} {{view.updateTime}}{{else}}未能获取到角色详细信息{{/if}}</span>
+    <span>TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

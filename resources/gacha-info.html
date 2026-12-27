@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ fontFaces}}
+:root{--blue:#6fc4ff;--pink:#ffadcf;--peach:#ffa98f;--gold:#f6d48a;--taupe:#9b91a8;--ink:#e5e1ef;--muted:#8f88a2;
+  --paw:url("{{@ pawUri}}")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px}
+body{background:#0e111a;color:var(--ink);-webkit-font-smoothing:antialiased;transform-origin:0 0;
+  font-family:"Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","WenQuanYi Micro Hei","Microsoft YaHei",sans-serif}
+.paw{display:inline-block;background:currentColor;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat}
+
+#container{position:relative;overflow:hidden;width:540px;padding-bottom:16px;
+  background:linear-gradient(180deg,#0e111a 0%,#0f111c 48%,#13111d 100%)}
+
+/* 顶部：#状态 同源头图 + 标题 */
+.hero{position:relative;height:170px;overflow:hidden;background:linear-gradient(135deg,#2a1b2d 0%,#162035 55%,#2b1e29 100%)}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 24%;display:block;filter:saturate(.88) brightness(.80)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,18,.12) 0%,rgba(10,12,20,.16) 34%,rgba(13,15,24,.70) 74%,#0e111a 100%)}
+.hero-default{position:absolute;inset:0;background:
+  radial-gradient(circle at 78% 18%,rgba(111,196,255,.18) 0 7%,transparent 8%),
+  radial-gradient(circle at 16% 28%,rgba(255,173,207,.14) 0 11%,transparent 12%),
+  radial-gradient(circle at 60% 72%,rgba(160,125,230,.13) 0 16%,transparent 17%),
+  linear-gradient(135deg,#281d36 0%,#162235 55%,#2a202d 100%)}
+.hero-default .paw-bg{position:absolute;width:135px;height:135px;color:#9fd3ff;opacity:.16;right:8%;top:24%;transform:rotate(18deg)}
+.topbar{position:absolute;z-index:2;top:16px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notice-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;
+  background:linear-gradient(135deg,#2b86e6 0%,#54adff 100%);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:1.2px;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(84,173,255,.24),inset 0 1px 0 rgba(255,255,255,.40)}
+.notice-chip .paw{width:15px;height:15px;color:#fff}
+.time-chip{padding:6px 12px;border-radius:999px;background:rgba(14,18,30,.68);border:1px solid rgba(255,255,255,.14);
+  color:#d4cee2;font-size:11px;font-weight:600;letter-spacing:.1px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.24)}
+.time-chip b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;letter-spacing:.3px}
+.hero-copy{position:absolute;z-index:2;left:24px;right:24px;bottom:17px;min-width:0}
+.hero-kicker{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9.5px;letter-spacing:1.8px;color:#8ecbff;margin-bottom:1px}
+.hero-copy h1{font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:34px;font-weight:400;line-height:1.2;
+  letter-spacing:.4px;color:#7ac7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.hero-sub{margin-top:2px;font-size:10.5px;font-weight:600;letter-spacing:.3px;color:#b8b0c9;white-space:nowrap}
+
+/* 复刻/UP 提示 */
+.reprint-tip{margin:12px 20px 0;display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:14px;
+  font-size:11px;line-height:1.35;font-weight:600;border:1.5px dashed transparent;white-space:nowrap}
+.reprint-tip.is-up{color:#82e6aa;background:rgba(61,220,132,.09);border-color:rgba(61,220,132,.34)}
+.reprint-tip.is-away{color:#ffa0a0;background:rgba(255,90,90,.09);border-color:rgba(255,90,90,.34)}
+.reprint-badge{flex:none;height:18px;padding:0 6px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8.5px;line-height:1;letter-spacing:.4px}
+.reprint-tip.is-up .reprint-badge{background:#3ddc84;color:#0d2718}
+.reprint-tip.is-away .reprint-badge{background:#ff7a7a;color:#2b0d0d}
+
+/* 卡池卡片 */
+.pool-card{position:relative;margin:12px 20px 0;padding:13px 14px 14px;border-radius:23px;overflow:hidden;
+  background:rgba(255,255,255,.043);border:1.5px dashed var(--accent-line);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.pool-card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--accent);opacity:.8}
+.pool-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:0 1px 9px 1px;border-bottom:1px dashed var(--accent-line)}
+.pool-title{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 3px;border-radius:999px;background:var(--accent-soft);
+  border:1px solid var(--accent-line);color:var(--accent);font-size:12.5px;font-weight:700;letter-spacing:.4px;line-height:1.4;white-space:nowrap}
+.pool-title i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.mix-tag{height:19px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(243,210,122,.13);border:1px solid rgba(243,210,122,.32);color:#f3d27a;font-size:9px;font-weight:700;white-space:nowrap}
+.pool-time{margin-left:auto;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9px;letter-spacing:.1px;color:#938ba8;white-space:nowrap}
+
+.group{margin-top:10px}
+.group-head{display:flex;align-items:center;gap:5px;margin:0 2px 6px;font-size:9.5px;font-weight:700;letter-spacing:.4px;color:#c4bcd4;white-space:nowrap}
+.group-head .gdot{width:6px;height:6px;border-radius:50%;flex:none;background:#b99bea}
+.group-head.star5 .gdot{background:#f3d27a}
+.group-head em{font-style:normal;font-weight:400;font-size:8.5px;color:#827a97;margin-left:2px}
+.item-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:11px 4px;margin-bottom:10px}
+.item-row:last-child{margin-bottom:0}
+.group:last-child{margin-bottom:0}
+.item-card{min-width:0;text-align:center}
+.item-icon{width:48px;height:48px;margin:0 auto;border-radius:11px;border:1.5px solid #b99bea;background:#1b2033;
+  box-shadow:0 4px 10px rgba(0,0,0,.28)}
+.item-card.star5 .item-icon{border-color:#e8c878;box-shadow:0 0 0 1px rgba(243,210,122,.16),0 4px 10px rgba(0,0,0,.28)}
+.item-card.weapon .item-icon{padding:3px}
+.item-icon .img{display:block;width:100%;height:100%;border-radius:9px;background-size:cover;background-position:center top;background-repeat:no-repeat}
+.item-card.weapon .item-icon .img{background-size:contain;background-position:center;border-radius:8px}
+.item-name{margin-top:5px;font-size:10px;line-height:1.25;color:#c8c1d7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-card.star5 .item-name{color:#ffd484;font-weight:600}
+
+/* 页脚 */
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 24px 0;color:#8a819b;font-size:10px;letter-spacing:.2px}
+.ft .brand{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft .brand .paw{width:14px;height:14px;flex:none}
+.ft .gen{font-size:9.5px;color:#7d768f;white-space:nowrap}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="notice-chip"><span class="paw"></span><span>卡池信息</span></div>
+      <div class="time-chip"><b>{{view.gameLabel}}</b></div>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-kicker">WISH INFO</div>
+      <h1>{{view.heading}}</h1>
+      <div class="hero-sub">{{view.subheading}}</div>
+    </div>
+  </div>
+
+  {{if view.reprint}}
+  <div class="reprint-tip {{view.reprint.up ? 'is-up' : 'is-away'}}">
+    <span class="reprint-badge">{{view.reprint.up ? 'UP' : '复刻'}}</span>
+    <span>{{view.reprint.text}}</span>
+  </div>
+  {{/if}}
+
+  {{each view.pools pool}}
+  <section class="pool-card" style="--accent:{{pool.accent}};--accent-soft:{{pool.soft}};--accent-line:{{pool.line}}">
+    <div class="pool-head">
+      <span class="pool-title"><i></i>{{pool.version}}{{if pool.half}} {{pool.half}}{{/if}}</span>
+      {{if pool.isMix}}<span class="mix-tag">集录</span>{{/if}}
+      {{if pool.from || pool.to}}<span class="pool-time">{{pool.from}} - {{pool.to}}</span>{{/if}}
+    </div>
+
+    {{each pool.groups group}}
+    <div class="group">
+      <div class="group-head star{{group.star}}">
+        <span class="gdot"></span><span>{{group.title}}</span><em>{{group.count}} 项</em>
+      </div>
+      {{each group.rows row}}
+      <div class="item-row">
+        {{each row item}}
+        <div class="item-card star{{item.star}} {{group.kind}}">
+          <div class="item-icon">
+            <span class="img" style="background-image:url('{{_imgUrl(item.img)}}')"></span>
+          </div>
+          <div class="item-name" title="{{item.name}}">{{item.displayName}}</div>
+        </div>
+        {{/each}}
+      </div>
+      {{/each}}
+    </div>
+    {{/each}}
+  </section>
+  {{/each}}
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>卡池信息 · {{view.heading}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

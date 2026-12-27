@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ fontFaces}}
+{{@ commonCss}}
+:root{--paw:url("{{@ pawUri}}")}
+
+/* 星章条 */
+.medals{display:flex;align-items:center;flex-wrap:wrap;gap:4px 5px;margin:11px 20px 0;padding:9px 11px;border-radius:17px;
+  background:rgba(255,255,255,.04);border:1.5px dashed rgba(148,132,162,.42)}
+.medals-label{display:flex;align-items:baseline;gap:5px;flex:none;margin-right:2px;font-size:10.5px;font-weight:700;color:#f3d27a;letter-spacing:.4px;white-space:nowrap}
+.medals-label small{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9.5px;font-weight:400;color:#c2b398}
+.medal-img{display:block;width:24px;height:24px;flex:none;object-fit:contain}
+.medal-img.off{opacity:.28;filter:grayscale(1)}
+
+/* 轮次卡片 */
+.round-card{padding:10px 12px 11px}
+.round-card.tarot{background:linear-gradient(180deg,rgba(255,173,207,.07) 0%,rgba(255,255,255,.032) 100%);border-color:rgba(255,173,207,.42)}
+.round-head{display:flex;align-items:center;gap:7px;min-width:0;margin-bottom:8px}
+.round-medal{flex:none;width:22px;height:22px;object-fit:contain}
+.round-medal.off{opacity:.32;filter:grayscale(.6)}
+.round-title{min-width:0;font-size:14.5px;font-weight:700;line-height:1.25;color:#d7d0e4;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round-card.tarot .round-title{color:#ffb3cc}
+.round-time{flex:none;margin-left:auto;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9.5px;color:#9189a5;white-space:nowrap}
+.round-team{display:flex;justify-content:center;align-items:flex-start;gap:8px}
+.roster-chip{display:flex;flex-direction:column;align-items:center;flex:0 1 54px;width:54px;min-width:0}
+.roster-chip .portrait{width:38px;height:38px}
+.roster-chip .lvb{bottom:-4px;height:11px;line-height:11px;padding:0 3px;font-size:7px}
+.roster-chip .cons{position:absolute;right:-4px;top:-4px;box-shadow:0 0 0 1.5px #111420}
+.roster-chip .cons.trial{width:auto;min-width:22px;height:14px;padding:0 4px;border-radius:8px;background:linear-gradient(135deg,#f6d48a,#bd8c41);color:#49320b;font-size:7px}
+.roster-chip .cons.support{width:auto;min-width:22px;height:14px;padding:0 4px;border-radius:8px;background:linear-gradient(135deg,#ffadcf,#c77b9f);color:#452133;font-size:7px}
+.face-empty{display:block;width:100%;height:100%;border-radius:9px;background:#1b2435;color:#6fc4ff}
+.roster-name{margin-top:7px;max-width:100%;font-size:10.5px;font-weight:700;line-height:1.2;color:#e2dcec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round-team-empty{display:flex;align-items:center;justify-content:center;height:58px;border-radius:12px;border:1px dashed rgba(148,132,162,.32);color:#8f88a2;font-size:10px}
+
+/* 辉彩祝福 / 敌人 / 神秘收获：并排三栏 */
+.round-details{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.62fr) minmax(0,1fr);gap:6px;margin-top:9px}
+.detail-panel{min-width:0;min-height:64px;padding:6px 7px;border-radius:13px;background:rgba(13,17,29,.56);border:1px solid rgba(255,255,255,.06)}
+.detail-title{display:flex;align-items:center;gap:4px;min-width:0;margin-bottom:4px;font-size:9.5px;font-weight:700;line-height:1.2;color:#cfc6dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail-title span{margin-left:auto;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8.5px;font-weight:400;color:#8ecfff;white-space:nowrap}
+.buff-list{display:flex;align-items:flex-end;gap:4px;min-height:38px}
+.buff-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:1;min-width:0;gap:2px}
+.buff-icon{display:block;width:25px;height:25px;object-fit:contain}
+.buff-icon.crown{filter:brightness(0) invert(82%) sepia(26%) saturate(451%) hue-rotate(357deg)}
+.buff-icon.missing{display:flex;align-items:center;justify-content:center;color:#7d768f;font-size:16px}
+.buff-lv{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8px;line-height:1;color:#c9bed6;white-space:nowrap}
+.buff-item.zero .buff-icon{opacity:.28}
+.buff-item.zero .buff-lv{color:#6e6880}
+.enemy-icon{display:block;width:33px;height:33px;margin:4px auto 0;object-fit:contain}
+.enemy-icon.missing{display:flex;align-items:center;justify-content:center;color:#7d768f;font-size:16px}
+.harvest-list{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.harvest-icon{display:block;width:21px;height:21px;object-fit:contain}
+.harvest-empty{font-size:8.5px;color:#7f778f}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="notice-chip"><span class="paw"></span><span>{{view.chip}}</span></div>
+      <div class="time-chip"><b>{{view.periodLabel}} · {{view.difficultyName}}模式</b></div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="emblem-wrap">
+      <div class="emblem">
+        <span class="img" style="background-image:url('{{_imgUrl(view.heroIcon)}}')"></span>
+      </div>
+      <span class="emblem-badge">{{view.badge}}</span>
+    </div>
+    <div class="headline">
+      <h1>{{view.title}}</h1>
+      {{if uid}}<div class="game-uid"><span>游戏 UID</span><b>{{uid}}</b></div>{{/if}}
+      <div class="subline">
+        <span class="version-pill"><i></i>{{view.periodLabel}} · {{view.difficultyName}}模式</span>
+        <span class="subtitle">最佳纪录 · 共 {{view.roundCount}} 轮</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">本期剧诗 · 最佳纪录 <b>第{{view.maxRound}}幕</b>{{if view.medalTotal}} · 星章 <b>{{view.medalCount}}/{{view.medalTotal}}</b>{{/if}}{{if view.tarotFinishedCnt != null}} · 圣牌 <b>{{view.tarotFinishedCnt}}</b>{{/if}}</div>
+
+  <div class="summary four">
+    <div class="metric blue">
+      <span class="label"><i></i>总耗时</span>
+      <strong>{{view.totalUseTime}}<small>秒</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+    <div class="metric gold">
+      <span class="label"><i></i>幻剧之花</span>
+      <strong>{{view.coinNum}}</strong>
+      <span class="paw metric-wm"></span>
+    </div>
+    <div class="metric pink">
+      <span class="label"><i></i>场外声援</span>
+      <strong>{{view.avatarBonusNum}}<small>次</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+    <div class="metric mint">
+      <span class="label"><i></i>支援他人</span>
+      <strong>{{view.rentCnt}}<small>次</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+  </div>
+
+  {{if view.medalTotal}}
+  <div class="medals">
+    <div class="medals-label"><span>星章</span><small>{{view.medalCount}}/{{view.medalTotal}}</small></div>
+    {{each view.medals medal}}<img class="medal-img {{medal.ok ? '' : 'off'}}" src="{{_imgUrl(medal.icon)}}" alt="">{{/each}}
+  </div>
+  {{/if}}
+
+  <div class="section">
+    <div class="section-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="section-title">轮次战报</span>
+      <span class="section-en">REALM ROUNDS</span>
+      <span class="section-meta">本期剧诗 · 共 {{view.roundCount}} 轮</span>
+    </div>
+
+    {{each view.rounds round}}
+    <div class="panel round-card {{round.is_tarot ? 'tarot' : ''}}">
+      <span class="paw wm"></span>
+      <div class="round-head">
+        <img class="round-medal {{round.is_get_medal ? '' : 'off'}}" src="{{_imgUrl(round.medalIcon)}}" alt="">
+        <span class="round-title">{{round.title}}</span>
+        <span class="round-time">{{round.finish_time}}</span>
+      </div>
+
+      <div class="round-team">
+        {{each round.avatars avatar}}
+        {{set info = avatars[avatar.card_key || avatar.avatar_id] || avatars[avatar.avatar_id] || {} }}
+        {{set star = info.star == 4 ? 4 : (info.star == 3 ? 3 : 5) }}
+        {{set isTrial = info.equipmentUnknown && info.cons === '试用' }}
+        {{set isSupport = info.equipmentUnknown && info.cons === '助演' }}
+        {{set consNum = info.cons != null && !info.equipmentUnknown ? info.cons : (avatar.rank != null ? avatar.rank : 0) }}
+        {{set level = info.level || avatar.level || '' }}
+        <div class="roster-chip star{{star}}">
+          <div class="portrait">
+            {{if info.face || info.gacha}}<span class="face" style="background-image:url('{{_imgUrl(info.face || info.gacha)}}')"></span>{{else}}<span class="paw face-empty"></span>{{/if}}
+            {{if isTrial}}<span class="cons trial">试用</span>{{else if isSupport}}<span class="cons support">助演</span>{{else}}<span class="cons c{{consNum}} {{info.exCons ? 'ex' : ''}}">{{consNum}}</span>{{/if}}
+            {{if level}}<span class="lvb">Lv{{level}}</span>{{/if}}
+          </div>
+          <div class="roster-name" title="{{info.abbr || avatar.name || ''}}">{{info.abbr || avatar.name || '未知角色'}}</div>
+        </div>
+        {{/each}}
+      </div>
+      {{if !(round.avatars || []).length}}<div class="round-team-empty">暂无队伍数据</div>{{/if}}
+
+      <div class="round-details">
+        <div class="detail-panel">
+          <div class="detail-title">辉彩祝福</div>
+          <div class="buff-list">
+            <div class="buff-item">
+              <img class="buff-icon crown" src="{{_imgUrl('/stat/imgs/role-splendour-crown.png')}}" alt="">
+              <span class="buff-lv">Lv.{{round.totalBuffLevel}}</span>
+            </div>
+            {{each round.buffList buff}}
+            <div class="buff-item {{buff.level ? '' : 'zero'}}">
+              {{if buff.icon}}<img class="buff-icon" src="{{_imgUrl(buff.icon)}}" alt="">{{else}}<div class="buff-icon missing">◇</div>{{/if}}
+              <span class="buff-lv">Lv.{{buff.level || 0}}</span>
+            </div>
+            {{/each}}
+          </div>
+        </div>
+        <div class="detail-panel">
+          <div class="detail-title">敌人</div>
+          {{if round.enemy?.icon}}<img class="enemy-icon" src="{{_imgUrl(round.enemy.icon)}}" alt="">{{else}}<div class="enemy-icon missing">—</div>{{/if}}
+        </div>
+        <div class="detail-panel">
+          <div class="detail-title">神秘收获 <span>×{{round.harvest.length}}</span></div>
+          <div class="harvest-list">
+            {{each round.harvest card}}{{if card.icon}}<img class="harvest-icon" src="{{_imgUrl(card.icon)}}" alt="">{{/if}}{{/each}}
+            {{if !round.harvest.length}}<span class="harvest-empty">暂无收获</span>{{/if}}
+          </div>
+        </div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="notice">
+    <div class="notice-head"><span class="paw"></span><span>查询说明</span></div>
+    <ul>
+      <li><strong>明星挑战星章</strong>不仅用于展示，也会影响挑战的奖励领取</li>
+      <li>各关卡按<strong>挑战时间顺序</strong>展示；仅展示已挑战成功的圣牌挑战</li>
+      <li>自有角色装备与圣遗物为当前最新状态，试用 / 助演角色仅显示占位图标</li>
+    </ul>
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>幻想真境剧诗 · 本期战报</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

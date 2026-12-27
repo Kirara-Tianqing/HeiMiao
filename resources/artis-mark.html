@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ commonCss}}
+.score-box{margin:14px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-radius:21px;background:linear-gradient(135deg,rgba(243,210,122,.10),rgba(255,173,207,.06));border:1.5px dashed rgba(243,210,122,.35);box-shadow:0 10px 26px rgba(0,0,0,.17)}
+.score-rule{min-width:0;font-size:10px;line-height:1.45;color:#b6aec7}
+.score-rule b{display:block;margin-top:2px;font-size:13px;color:#ffd484;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score-values{display:flex;align-items:center;gap:18px;flex:none}
+.score-val{text-align:center}
+.score-val strong{display:block;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:27px;font-weight:400;line-height:1.05;color:#ffd484;white-space:nowrap}
+.score-val span{display:block;margin-top:3px;font-size:9px;color:#9a92ae}
+.score-val.mark strong{color:var(--grade,#ffadcf);text-shadow:var(--grade-shadow,none)}
+.arti-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.arti-card{min-width:0;padding:10px 10px 9px;border-radius:17px;background:rgba(255,255,255,.043);border:1.5px dashed rgba(148,132,162,.40);box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.arti-top{display:flex;align-items:center;gap:8px;min-width:0}
+.arti-icon{position:relative;width:44px;height:44px;flex:none;border-radius:11px;border:1.5px solid #e8c878;background:#1b2033;overflow:hidden}
+.arti-icon .img{display:block;width:100%;height:100%;background-size:cover;background-position:center;background-repeat:no-repeat}
+.arti-icon .lv{position:absolute;right:1px;bottom:1px;padding:0 3px;border-radius:4px;background:rgba(8,10,18,.84);font-family:"Gugi",sans-serif;font-size:8px;color:#fff}
+.arti-name{min-width:0;flex:1}
+.arti-name strong{display:block;font-size:11px;font-weight:700;color:#f0ebfa;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arti-name .am{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-family:"Gugi",sans-serif;font-size:11px;color:#ffaccc}
+.arti-name .am span{padding:0 4px;border-radius:4px;background:var(--grade-bg,rgba(255,173,207,.12));border:1px solid var(--grade-bd,rgba(255,173,207,.28));font-size:8px;color:var(--grade,#ffbfe0);text-shadow:var(--grade-shadow,none);box-shadow:var(--grade-box,none)}
+.arti-main{display:flex;justify-content:space-between;gap:5px;margin-top:8px;padding:5px 7px;border-radius:8px;background:rgba(243,210,122,.075);font-size:9.5px;font-weight:600;color:#f3d27a;white-space:nowrap}
+.arti-main .score{font-family:"Gugi",sans-serif;font-weight:400;color:#ffd484}
+.attrs{list-style:none;margin-top:5px}
+.attrs li{display:flex;justify-content:space-between;align-items:baseline;gap:5px;padding:3px 2px;border-top:1px dashed rgba(148,132,162,.18);font-size:9px;line-height:1.35;white-space:nowrap}
+.attrs li:first-child{border-top:none}
+.attrs .an{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.attrs .av{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400}
+.attrs .ascore{font-family:"Gugi",sans-serif;font-size:8.5px;color:#8f88a2;margin-left:3px}
+.attrs .great{color:#9ddca9}.attrs .useful{color:#f1cc7c}.attrs .nouse{color:#857e9a}
+.attrs .eff{font-style:normal;font-family:"Gugi",sans-serif;font-size:8px;margin-right:3px;color:#ffbfe0}
+.rule-table{width:100%;border-collapse:collapse;margin-top:9px;font-size:8.5px}
+.rule-table th{padding:6px 4px;color:#a9a0bb;font-weight:700;text-align:left;border-bottom:1px solid rgba(148,132,162,.28);white-space:nowrap}
+.rule-table td{padding:5px 4px;color:#b9b1c9;border-bottom:1px dashed rgba(148,132,162,.18);white-space:nowrap}
+.rule-table td:first-child{color:#f3d27a;font-weight:600}
+.rule-table th:not(:first-child),.rule-table td:not(:first-child){text-align:right}
+.rule-note{margin-top:8px;font-size:8.5px;line-height:1.55;color:#8a829f}
+.pos-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:9px}
+.pos-item{padding:7px 4px;border-radius:9px;background:rgba(255,255,255,.04);text-align:center;min-width:0}
+.pos-item span{display:block;font-size:8.5px;color:#9b92b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos-item b{display:block;margin-top:2px;font-family:"Gugi",sans-serif;font-weight:400;font-size:11px;color:#9ddca9}
+.pos-item em{display:block;margin-top:1px;font-style:normal;font-family:"Gugi",sans-serif;font-size:8px;color:#8f88a2}
+.warn-line{margin:11px 20px 0;padding:9px 12px;border-radius:13px;background:rgba(243,210,122,.08);border:1px dashed rgba(243,210,122,.30);font-size:9.5px;line-height:1.5;color:#d9c798}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="chip"><span class="paw"></span><span>圣遗物评分</span></div>
+      <div class="time-chip">{{view.gameLabel}} · {{view.classTitle || '评分规则'}}</div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="avatar">{{if view.face}}<img src="{{_imgUrl(view.face)}}" alt="">{{else}}<span class="paw avatar-paw"></span>{{/if}}</div>
+    <div class="headline">
+      <h1 style="font-size:{{view.nameSize}}px">{{view.title}}</h1>
+      <div class="meta">
+        <span>游戏UID</span><b>{{view.uid}}</b>
+        {{if view.level}}<span class="sep">·</span><span>Lv.</span><b>{{view.level}}</b>{{/if}}
+        {{if view.cons !== ''}}<span class="sep">·</span><span>命座</span><b>{{view.cons}}{{view.exCons ? '+' : ''}}</b>{{/if}}
+      </div>
+      <div class="subline">
+        <span class="pill">圣遗物评分</span>
+        <span class="subtitle">{{view.classTitle || '喵喵评分规则'}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="score-box">
+    <div class="score-rule">评分规则<b>{{view.classTitle || '通用评分'}}</b></div>
+    <div class="score-values">
+      <div class="score-val mark grade-{{view.markClass}}"><strong>{{view.markClass || '-'}}</strong><span>圣遗物评级</span></div>
+      <div class="score-val"><strong>{{view.mark || '-'}}</strong><span>圣遗物总分</span></div>
+    </div>
+  </div>
+
+  {{if view.changeProfile}}<div class="warn-line"><b>该面板为非实际数据。</b> 当前替换命令：{{view.changeProfile}}</div>{{/if}}
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">圣遗物评分详情</span><span class="panel-en">ARTIFACT MARKS</span><span class="panel-meta">{{view.artifacts.length}} 件</span></div>
+    {{if view.artifacts.length}}
+    <div class="arti-grid">
+      {{each view.artifacts ds}}
+      <div class="arti-card">
+        <div class="arti-top">
+          <div class="arti-icon"><span class="img" style="background-image:url('{{_imgUrl(ds.img)}}')"></span><span class="lv">+{{ds.level}}</span></div>
+          <div class="arti-name">
+            <strong title="{{ds.name}}">{{ds.name}}</strong>
+            <div class="am">{{ds.mark}}分<span class="grade-{{ds.markClass}}">{{ds.markClass}}</span></div>
+          </div>
+        </div>
+        <div class="arti-main"><span>{{ds.main.title}} +{{ds.main.value}}</span><span class="score">{{ds.main.score}}</span></div>
+        <ul class="attrs">
+          {{each ds.attrs attr}}
+          <li class="{{attr.grade}}">
+            <span class="an">{{if attr.eff}}<i class="eff">{{attr.eff}}</i>{{/if}}{{attr.title}}</span>
+            <span class="av">+{{attr.value}}<span class="ascore">{{attr.score}}</span></span>
+          </li>
+          {{/each}}
+        </ul>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="empty">暂无可展示的圣遗物评分数据</div>
+    {{/if}}
+  </div>
+
+  {{if view.hasRules}}
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">评分规则</span><span class="panel-en">SCORING RULES</span><span class="panel-meta">{{view.classTitle}}</span></div>
+    {{if view.attrRules.length}}
+    <table class="rule-table">
+      <thead><tr><th>属性</th><th>权重</th><th>词条成长</th><th>每点得分</th><th>副词条最高</th><th>主词条最高</th></tr></thead>
+      <tbody>
+        {{each view.attrRules r}}
+        <tr><td>{{r.title}}</td><td>{{r.weight}}</td><td>{{r.growth}}</td><td>{{r.each}}</td><td>{{r.subMax}}</td><td>{{r.mainMax}}</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/if}}
+    {{if view.positions.length}}
+    <div class="pos-grid">
+      {{each view.positions p}}
+      <div class="pos-item"><span>{{p.key}} 号位</span><b>{{p.before}}</b><em>对齐 {{p.align}}%</em></div>
+      {{/each}}
+    </div>
+    {{/if}}
+    <div class="rule-note">以权重值 100 的单词条理论最高分 46.6 分为基准，按权重与词条成长计算每点得分；最终得分 = 原始总分 × 总分对齐比例 × 最优主词缀比例。评分仅供娱乐参考，请勿过分追求高评分。</div>
+  </div>
+  {{/if}}
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">补充说明</span><span class="panel-en">NOTES</span></div>
+    <div class="panel-sub">圣遗物评分的目标是对角色圣遗物词条进行快速评估，实际提升并非线性，还需考虑词条平衡。当前为喵喵版评分规则，不同角色侧重不同，请勿横向比较分值。更精准的评估请使用 <b>#{{view.title}}伤害</b> 命令。</div>
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>圣遗物评分 · {{view.title}} · UID {{view.uid}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

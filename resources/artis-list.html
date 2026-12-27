@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ commonCss}}
+.arti-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.arti-card{min-width:0;padding:11px 11px 10px;border-radius:17px;background:rgba(255,255,255,.043);border:1.5px dashed rgba(148,132,162,.42);box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.arti-top{display:flex;align-items:center;gap:9px;min-width:0}
+.arti-icon{width:46px;height:46px;flex:none;border-radius:12px;border:1.5px solid #e8c878;background:#1b2033;padding:3px;overflow:hidden}
+.arti-icon .img{display:block;width:100%;height:100%;border-radius:9px;background-size:cover;background-position:center;background-repeat:no-repeat}
+.arti-name{min-width:0;flex:1}
+.arti-name strong{display:block;font-size:11.5px;font-weight:700;line-height:1.3;color:#f0ebfa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arti-meta{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:9px;color:#9b92b0;white-space:nowrap;overflow:hidden}
+.arti-meta b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;color:#ffd484;font-size:10px}
+.arti-meta .mark-class{padding:1px 5px;border-radius:5px;background:var(--grade-bg,rgba(255,173,207,.12));border:1px solid var(--grade-bd,rgba(255,173,207,.3));color:var(--grade,#ffbfe0);font-family:"Gugi",sans-serif;font-size:9px;text-shadow:var(--grade-shadow,none);box-shadow:var(--grade-box,none)}
+.arti-main{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:9px;padding:6px 8px;border-radius:9px;background:rgba(243,210,122,.075);font-size:10px;color:#f3d27a;font-weight:600;white-space:nowrap}
+.arti-attrs{list-style:none;margin-top:6px}
+.arti-attrs li{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:3px 3px;font-size:9.5px;line-height:1.35;border-top:1px dashed rgba(148,132,162,.18);white-space:nowrap}
+.arti-attrs li:first-child{border-top:none}
+.arti-attrs .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.arti-attrs .v{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400}
+.arti-attrs .great{color:#9ddca9}.arti-attrs .useful{color:#f1cc7c}.arti-attrs .nouse{color:#857e9a}
+.arti-attrs .up{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.07);font-family:"Gugi",sans-serif;font-size:8px;color:#d4cee2}
+.arti-count{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.artis-tip{margin:11px 20px 0;padding:9px 12px;border-radius:13px;background:rgba(255,255,255,.035);border:1px dashed rgba(148,132,162,.28);font-size:9px;line-height:1.55;color:#8f88a2}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="chip"><span class="paw"></span><span>{{view.game === 'sr' ? '遗器列表' : '圣遗物列表'}}</span></div>
+      <div class="time-chip">{{view.gameLabel}} · {{view.game === 'sr' ? '遗器' : '圣遗物'}}</div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="avatar">{{if avatarDataUrl}}<img src="{{avatarDataUrl}}" alt="">{{else}}<span class="paw avatar-paw"></span>{{/if}}</div>
+    <div class="headline">
+      <h1 style="font-size:{{view.nameSize}}px">{{view.userName}}</h1>
+      <div class="meta"><span>游戏UID</span><b>{{view.uid}}</b></div>
+      <div class="subline">
+        <span class="pill">{{view.title}}</span>
+        <span class="subtitle">共展示 {{view.items.length}} 件{{view.game === 'sr' ? '遗器' : '圣遗物'}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="panel-title">{{view.game === 'sr' ? '遗器评分列表' : '圣遗物评分列表'}}</span>
+      <span class="panel-en">ARTIFACT MARK</span>
+      <span class="panel-meta">按评分从高到低</span>
+    </div>
+    {{if view.items.length}}
+    <div class="arti-grid">
+      {{each view.items item}}
+      <div class="arti-card">
+        <div class="arti-top">
+          <div class="arti-icon"><span class="img" style="background-image:url('{{_imgUrl(item.img)}}')"></span></div>
+          <div class="arti-name">
+            <strong title="{{item.name}}">{{item.name}}</strong>
+            <div class="arti-meta">{{if item.charName}}<span>{{item.charName}}</span><span>·</span>{{/if}}<b>{{item.mark}}分</b><span class="mark-class grade-{{item.markClass}}">{{item.markClass}}</span></div>
+          </div>
+        </div>
+        <div class="arti-main"><span>{{item.mainTitle}}</span><span>{{item.mainValue}}</span></div>
+        <ul class="arti-attrs">
+          {{each item.attrs a}}
+          <li class="{{a.grade}}">
+            <span class="t">{{a.title}}{{if a.upNum}}<span class="up">{{a.upNum}}次</span>{{/if}}</span>
+            <span class="v">{{a.value}}</span>
+          </li>
+          {{/each}}
+        </ul>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="empty">暂无圣遗物或遗器数据</div>
+    {{/if}}
+  </div>
+
+  <div class="artis-tip">评分依据喵喵通用圣遗物评分规则，仅作娱乐参考；如需更新数据，请先发送 <b>#更新面板</b> 或使用米游社面板更新。</div>
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>{{view.title}} · UID {{view.uid}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

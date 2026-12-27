@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ commonCss}}
+.target-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+.target{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.04);font-size:9.5px;min-width:0}
+.target strong{flex:none;font-weight:600;color:#ffd484;white-space:nowrap}
+.target span{min-width:0;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:10px;color:#cfc7de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.target i{font-style:normal;color:#7ac7ff;margin:0 3px}
+.target.mora{border:1px dashed rgba(243,210,122,.32)}
+.target.mora em{font-style:normal;font-family:"Noto Sans CJK SC",sans-serif;font-size:8px;font-weight:400;color:#9f97b4;margin-left:4px}
+.mat-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px 4px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(148,132,162,.28)}
+.mat-card{min-width:0;text-align:center}
+.mat-icon{position:relative;width:48px;height:48px;margin:0 auto;border-radius:11px;border:1.5px solid #b99bea;background:#1b2033;overflow:hidden}
+.mat-icon.star5{border-color:#e8c878}.mat-icon.star4{border-color:#b99bea}.mat-icon.star3{border-color:#7fb7e6}.mat-icon.star2{border-color:#8dc69a}.mat-icon.star1{border-color:#9a92ad}
+.mat-icon .img{display:block;width:100%;height:100%;background-size:cover;background-position:center;background-repeat:no-repeat}
+.mat-num{position:absolute;right:-1px;bottom:-1px;min-width:18px;height:18px;padding:0 4px;border-radius:8px 0 0 0;background:rgba(15,18,29,.9);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-family:"Gugi",sans-serif;font-size:10px;color:#fff}
+.mat-name{margin-top:6px;font-size:9px;line-height:1.25;color:#c8c1d7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat-name.long{font-size:8px}
+.grow-done{padding:12px 0 7px;text-align:center;font-size:10px;color:#93d9ab}
+.grow-notice{margin:11px 24px 0;font-size:8.5px;line-height:1.6;color:#817a95}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero short">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="chip"><span class="paw"></span><span>养成计算</span></div>
+      <div class="time-chip">{{view.isWeapon ? '武器养成' : '角色养成'}}</div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="avatar">{{if view.icon}}<img src="{{_imgUrl(view.icon)}}" alt="">{{else}}<span class="paw avatar-paw"></span>{{/if}}</div>
+    <div class="headline">
+      <h1 style="font-size:{{view.nameSize}}px">{{view.title}}</h1>
+      <div class="meta">
+        {{if view.uid}}<span>游戏UID</span><b>{{view.uid}}</b><span class="sep">·</span>{{/if}}
+        <span>{{view.isWeapon ? '武器' : '角色'}}养成</span>
+      </div>
+      <div class="subline">
+        <span class="pill">{{view.isWeapon ? '武器养成' : '角色养成'}}</span>
+        <span class="subtitle">{{view.star}} 星 · 目标养成材料计算</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">养成目标</span><span class="panel-en">TARGET</span><span class="panel-meta">{{view.rows.length}} 项</span></div>
+    <div class="target-grid">
+      {{each view.rows row}}
+      <div class="target"><strong>{{row.title}}</strong><span>{{row.from}}<i>→</i>{{row.to}}</span></div>
+      {{/each}}
+      <div class="target mora"><strong>摩拉合计{{if view.moraLack}}<em>已扣除背包</em>{{/if}}</strong><span>{{view.moraTotal}}</span></div>
+    </div>
+  </div>
+
+  {{if view.hasLack}}
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">还需材料</span><span class="panel-en">STILL NEEDED</span><span class="panel-meta">已扣除背包内材料（含可合成材料）</span></div>
+    {{if view.lackItems.length}}
+    <div class="mat-grid">
+      {{each view.lackItems ds}}
+      <div class="mat-card">
+        <div class="mat-icon star{{ds.star}}"><span class="img" style="background-image:url('{{_imgUrl(ds.icon)}}')"></span><span class="mat-num">{{ds.num}}</span></div>
+        <div class="mat-name{{ds.label.length > 6 ? ' long' : ''}}" title="{{ds.label}}">{{ds.label}}</div>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="grow-done">背包材料已足够</div>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  {{each view.groups group}}
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">{{group.title}}</span><span class="panel-meta">{{group.desc}}</span></div>
+    {{if group.items.length}}
+    <div class="mat-grid">
+      {{each group.items ds}}
+      <div class="mat-card">
+        <div class="mat-icon star{{ds.star}}"><span class="img" style="background-image:url('{{_imgUrl(ds.icon)}}')"></span><span class="mat-num">{{ds.num}}</span></div>
+        <div class="mat-name{{ds.label.length > 6 ? ' long' : ''}}" title="{{ds.label}}">{{ds.label}}</div>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="grow-done">已达成目标，无需额外材料</div>
+    {{/if}}
+  </div>
+  {{/each}}
+
+  {{if view.notice.length}}
+  <div class="grow-notice">
+    {{each view.notice txt}}* {{txt}}<br>{{/each}}
+    {{if !view.isWeapon}}* 天赋按不含命座加成的等级计算，经验未扣除当前等级内已有经验<br>* 可指定方向：#养成计算 {{view.title}} 等级89 天赋 10 9 10（80+ 表示80级已突破）{{else}}* 80 表示升至80级未突破，80+ 表示80级已突破{{/if}}
+  </div>
+  {{/if}}
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>养成计算 · {{view.title}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

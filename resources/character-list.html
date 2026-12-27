@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ commonCss}}
+.filter-chip{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border-radius:999px;background:rgba(255,173,207,.10);border:1px solid rgba(255,173,207,.30);color:#ffaed0;font-size:9.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.filter-title{margin-top:10px;padding:0 2px;font-size:12px;font-weight:700;line-height:1.5;color:#eadcf2;word-break:break-word}
+.filter-title b{color:#ffb1d1}
+.filter-hint{margin-top:4px;padding:0 2px;font-size:9px;line-height:1.55;color:#8d86a2;word-break:break-word}
+.notice-list{margin-top:11px;padding-top:9px;border-top:1px dashed rgba(148,132,162,.30);list-style:none}
+.notice-list li{position:relative;margin-top:4px;padding-left:11px;font-size:9px;line-height:1.55;color:#968fa9}
+.notice-list li::before{content:"";position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;background:#f18bb1}
+.notice-list b{font-weight:600;color:#9ac9ef}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="chip"><span class="paw"></span><span>{{view.pageTitle}}</span></div>
+      <div class="time-chip">{{view.gameLabel}} · 角色筛选</div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="avatar">{{if avatarDataUrl}}<img src="{{avatarDataUrl}}" alt="">{{else}}<span class="paw avatar-paw"></span>{{/if}}</div>
+    <div class="headline">
+      <h1 style="font-size:{{view.nameSize}}px">{{view.userName}}</h1>
+      <div class="meta"><span>游戏UID</span><b>{{view.uid}}</b></div>
+      <div class="subline">
+        <span class="pill">{{view.pageTitle}}</span>
+        <span class="subtitle">筛选出 {{view.summary[0].value}} · 金数 {{view.summary[2].value}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats4">
+    {{each view.summary item}}
+    <div class="stat-box {{item.tone}}">
+      <span class="stat-label">{{item.label}}</span>
+      <strong class="stat-value">{{item.value}}</strong>
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="panel-title">{{view.filterTitle || '角色筛选结果'}}</span>
+      <span class="panel-en">CHARACTER FILTER</span>
+      <span class="panel-meta">共 {{view.avatars.length}} 名</span>
+    </div>
+    {{if view.filterHint}}<div class="filter-hint">{{view.filterHint}}</div>{{/if}}
+    {{if view.avatars.length}}
+    <div class="mini-grid">
+      {{each view.avatars av}}
+      <div class="mini-card star{{av.star}}{{if av.isUnowned}} unowned{{/if}}">
+        <div class="mini-face">
+          <span class="img" style="background-image:url('{{_imgUrl(av.face)}}')"></span>
+          {{if !av.isUnowned}}<span class="mini-cons">{{av.cons}}</span><span class="mini-lv">Lv{{av.level}}</span>{{/if}}
+        </div>
+        <div class="mini-name" title="{{av.fullName}}">{{av.name}}</div>
+        {{if !av.isUnowned}}
+        <div class="mini-gear">
+          {{if av.weapon}}<span class="mini-wicon"><span class="img" style="background-image:url('{{_imgUrl(av.weapon.img)}}')"></span></span>{{else}}<span class="mini-unknown">-</span>{{/if}}
+          {{if av.artisImg}}<span class="mini-awrap"><span class="img" style="background-image:url('{{_imgUrl(av.artisImg)}}')"></span></span>{{else}}<span class="mini-unknown">-</span>{{/if}}
+        </div>
+        <div class="mini-talents">
+          {{if av.talent && av.talent.a}}<span class="{{av.talent.a.original>=10?'hi':''}}">{{av.talent.a.level}}</span><span class="{{av.talent.e && av.talent.e.original>=10?'hi':''}}">{{av.talent.e?.level||'-'}}</span><span class="{{av.talent.q && av.talent.q.original>=10?'hi':''}}">{{av.talent.q?.level||'-'}}</span>{{else}}<span>暂无天赋</span>{{/if}}
+        </div>
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="empty">没有符合条件的角色</div>
+    {{/if}}
+    <ul class="notice-list">
+      {{if view.hasArtiFilter}}<li>主词条筛选依据为喵喵通用圣遗物评分规则（该部位主词条权重满分），不含特定武器或套装动态变体。</li>{{/if}}
+      {{if view.hasRoleFilter}}<li>治疗/护盾/减抗/减防依据角色技能、固有天赋及已拥有角色当前命座提取（未拥有角色按 0 命判定）。</li>{{/if}}
+      <li>金数仅统计当前筛选结果中已拥有的五星角色与已装备五星武器，不含免费获取及背包未装备武器。</li>
+      <li>数据更新时间：{{view.updateText}}；如需更新请使用 <b>#更新面板</b> 或 <b>#练度统计</b>。</li>
+    </ul>
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>{{view.pageTitle}} · UID {{view.uid}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

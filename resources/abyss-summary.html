@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ fontFaces}}
+{{@ commonCss}}
+:root{--paw:url("{{@ pawUri}}")}
+
+/* 高光数据：五人立绘卡 */
+.highlights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.hl-card{position:relative;height:178px;border-radius:17px;overflow:hidden;background:linear-gradient(160deg,#2a2138 0%,#182337 100%);
+  border:1px solid rgba(255,255,255,.075);box-shadow:0 5px 14px rgba(0,0,0,.2)}
+.hl-card:nth-child(2n){background:linear-gradient(160deg,#332233 0%,#1c2238 100%)}
+.hl-art{position:absolute;inset:0;background-size:100% auto;background-position:center top;background-repeat:no-repeat}
+.hl-paw{position:absolute;left:50%;top:46%;width:38px;height:38px;margin:-19px 0 0 -19px;color:#8ecfff;opacity:.25}
+.hl-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,16,27,0) 0%,rgba(13,16,27,.06) 35%,rgba(13,16,27,.72) 67%,rgba(13,16,27,.97) 100%)}
+.hl-copy{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:8px 8px 9px}
+.hl-label{font-size:9.5px;font-weight:700;line-height:1.2;letter-spacing:.3px;color:#8ecfff;white-space:nowrap}
+.hl-value{margin-top:1px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:19px;line-height:1.12;color:#fff;white-space:nowrap;text-shadow:0 0 14px rgba(111,196,255,.25)}
+.hl-card:nth-child(2n) .hl-value{text-shadow:0 0 14px rgba(255,173,207,.18)}
+.hl-name{margin-top:1px;font-size:9px;line-height:1.35;color:#c3b7cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl-msg{font-size:8px;line-height:1.4;color:#a99db7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 楼层 */
+.floor-card .floor-head{display:flex;align-items:center;gap:7px;padding-bottom:8px;border-bottom:1px dashed rgba(148,132,162,.32);min-width:0}
+.floor-badge{display:inline-flex;align-items:baseline;gap:2px;font-size:15px;font-weight:700;letter-spacing:.5px;color:#d7d0e4;white-space:nowrap}
+.floor-badge b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;font-size:19px;color:#7ac7ff;margin-right:2px}
+.floor-stars{margin-left:auto;flex:none;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:11px;font-weight:400;color:#f3d27a;letter-spacing:.4px;white-space:nowrap}
+.half-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.half-col{min-width:0}
+.half-label{display:flex;align-items:center;gap:5px;margin-bottom:3px;font-size:10px;font-weight:700;letter-spacing:.6px;color:#8ecfff;white-space:nowrap}
+.half-col.down .half-label{color:#ffadcf}
+.half-label i{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor}
+.half-empty{display:flex;align-items:center;justify-content:center;height:44px;margin-top:4px;border-radius:12px;border:1px dashed rgba(148,132,162,.32);color:#8f88a2;font-size:10px}
+
+/* 主力角色行：保留头像、等级、命座、武器、圣遗物与天赋 */
+.member{display:flex;align-items:center;gap:5px;min-width:0;margin-top:5px;padding:4px 5px;border-radius:12px;background:rgba(13,17,29,.60);border:1px solid rgba(255,255,255,.055)}
+.member .portrait{width:28px;height:28px;padding:2px;border-radius:8px}
+.member .portrait .face{border-radius:6px}
+.member-copy{flex:1;min-width:0}
+.member-name-row{display:flex;align-items:center;gap:3px;min-width:0}
+.member-name{min-width:0;font-size:10.5px;font-weight:700;line-height:1.25;color:#e2dcec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member .cons{width:12px;height:12px;border-radius:3px;font-size:7px}
+.member-line{display:flex;align-items:center;gap:2px;margin-top:2px;min-height:12px}
+.member-lv{margin-right:1px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:7.5px;line-height:1;color:#a8b4c8;white-space:nowrap}
+.member-tal{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:12px;padding:0 3px;border-radius:4px;background:rgba(111,196,255,.10);
+  color:#9ed4fb;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:7.5px;line-height:1}
+.member-tal.high{background:rgba(255,173,207,.12);color:#ffb7d3}
+.member-no-talent,.member-no-data{font-size:7.5px;color:#7f778f;white-space:nowrap}
+.member-gear{display:flex;align-items:center;gap:2px;flex:none}
+.member-wicon{position:relative;flex:none;width:21px;height:21px;padding:1.2px;border-radius:6px;background:linear-gradient(135deg,#f6d584,#b7812f)}
+.member-wicon.s4{background:linear-gradient(135deg,#c2a6f0,#7b61bd)}
+.member-wicon.s3{background:linear-gradient(135deg,#9bd0f3,#4e8bb8)}
+.member-wicon.unknown{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);color:#8e86a2;font-size:9px}
+.member-wicon .img{display:block;width:100%;height:100%;border-radius:5px;background-size:cover;background-position:center;background-color:#202536}
+.member-wicon em{position:absolute;right:-3px;bottom:-3px;min-width:10px;height:10px;padding:0 2px;border-radius:5px;background:#131826;color:#ffcf87;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-style:normal;font-size:6px;line-height:10px;text-align:center}
+.member-artis{display:inline-flex;align-items:center;height:21px;flex:none}
+.member-artis .img{display:block;width:15px;height:15px;flex:none;border-radius:50%;background-size:cover;background-position:center;background-color:#272a3e;box-shadow:0 0 0 1px #1a2030,0 0 0 1.5px rgba(255,255,255,.12)}
+.member-artis .img + .img{margin-left:-5px}
+.face-empty{display:block;width:100%;height:100%;border-radius:6px;color:#6fc4ff;background:#1b2435}
+
+/* 逐间阵容 */
+.levels{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(148,132,162,.32)}
+.level-row{display:flex;align-items:center;gap:5px;min-height:29px;padding:3px 5px;border-radius:9px;min-width:0}
+.level-row:nth-child(odd){background:rgba(255,255,255,.028)}
+.level-index{flex:none;width:42px;font-size:10px;font-weight:700;color:#cfc8dd;white-space:nowrap}
+.level-stars{flex:none;width:31px;color:#f3d27a;font-size:8px;letter-spacing:1px;white-space:nowrap}
+.level-time{flex:none;width:66px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8.5px;color:#9088a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.level-faces{display:flex;align-items:center;justify-content:flex-end;gap:3px 7px;flex-wrap:wrap;margin-left:auto;min-width:0}
+.face-set{display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.half-tag{flex:none;margin-right:1px;font-size:8px;font-weight:700;color:#8ecfff}
+.half-tag.down{color:#ffadcf}
+.mini-face{display:inline-block;flex:none;width:19px;height:19px;border-radius:5px;background-size:cover;background-position:center top;background-color:#242438;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.mini-face.missing{background:rgba(255,255,255,.08)}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="notice-chip"><span class="paw"></span><span>{{view.chip}}</span></div>
+      <div class="time-chip"><b>{{view.schedule || '本期'}} · 共 {{view.total}} 次战斗</b></div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="emblem-wrap">
+      <div class="emblem">
+        {{if view.heroIcon}}<span class="img" style="background-image:url('{{_imgUrl(view.heroIcon)}}')"></span>{{else}}<span class="paw emblem-paw"></span>{{/if}}
+      </div>
+      <span class="emblem-badge">{{view.badge}}</span>
+    </div>
+    <div class="headline">
+      <h1>{{view.title}}</h1>
+      {{if uid}}<div class="game-uid"><span>游戏 UID</span><b>{{uid}}</b></div>{{/if}}
+      <div class="subline">
+        <span class="version-pill"><i></i>{{view.periodLabel}} · 本期</span>
+        <span class="subtitle">最高 {{view.maxFloor}} 层 · 总星数 {{view.totalStar}}/{{view.maxStar}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">高光数据与逐间战报 · 更新于 <b>{{view.time || '刚刚'}}</b></div>
+
+  <div class="summary">
+    <div class="metric blue">
+      <span class="label"><i></i>最高层数</span>
+      <strong>{{view.maxFloor || '—'}}<small>层</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+    <div class="metric gold">
+      <span class="label"><i></i>总星数</span>
+      <strong>{{view.totalStar}}<small>/{{view.maxStar}}</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+    <div class="metric pink">
+      <span class="label"><i></i>战斗次数</span>
+      <strong>{{view.total}}<small>次</small></strong>
+      <span class="paw metric-wm"></span>
+    </div>
+  </div>
+
+  {{if view.highlights.length}}
+  <div class="section">
+    <div class="section-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="section-title">高光数据</span>
+      <span class="section-en">HIGHLIGHTS</span>
+      <span class="section-meta">角色高光 · 共 {{view.highlights.length}} 项</span>
+    </div>
+    <div class="highlights">
+      {{each view.highlights item}}
+      <div class="hl-card">
+        {{if item.avatar.gacha || item.avatar.face}}<span class="hl-art" style="background-image:url('{{_imgUrl(item.avatar.gacha || item.avatar.face)}}')"></span>{{else}}<span class="paw hl-paw"></span>{{/if}}
+        <span class="hl-shade"></span>
+        <div class="hl-copy">
+          <div class="hl-label">{{item.title}}</div>
+          <div class="hl-value">{{item.value}}</div>
+          <div class="hl-name">{{item.avatar.abbr || item.avatar.name || '未知角色'}}</div>
+          {{each item.msgList text}}<div class="hl-msg">{{text}}</div>{{/each}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  <div class="section">
+    <div class="section-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="section-title">逐层战报</span>
+      <span class="section-en">SPIRAL ABYSS</span>
+      <span class="section-meta">共 {{view.floors.length}} 层 · {{view.schedule || '本期'}}</span>
+    </div>
+
+    {{each view.floors floor}}
+    <div class="panel floor-card">
+      <span class="paw wm"></span>
+      <div class="floor-head">
+        <span class="floor-badge"><b>{{floor.index}}</b>层</span>
+        <span class="floor-stars">★ {{floor.star}}/9</span>
+      </div>
+
+      <div class="half-grid">
+        <div class="half-col up">
+          <div class="half-label"><i></i>上半主力</div>
+          {{each floor.display?.up?.avatars || [] id}}
+          {{set info = avatars[id] || {} }}
+          {{set weapon = info.weapon || {} }}
+          {{set artisImgs = info.artisSet?.imgs || [] }}
+          {{set talent = info.talent || {} }}
+          {{set cons = info.cons != null ? info.cons : 0 }}
+          {{set star = info.star == 4 ? 4 : (info.star == 3 ? 3 : 5) }}
+          <div class="member star{{star}}">
+            <div class="portrait">
+              {{if info.face || info.gacha}}<span class="face" style="background-image:url('{{_imgUrl(info.face || info.gacha)}}')"></span>{{else}}<span class="paw face-empty"></span>{{/if}}
+            </div>
+            <div class="member-copy">
+              <div class="member-name-row">
+                <span class="member-name" title="{{info.abbr || info.name || ''}}">{{info.abbr || info.name || '未知角色'}}</span>
+                <span class="cons c{{cons}} {{info.exCons ? 'ex' : ''}}">{{cons}}</span>
+              </div>
+              <div class="member-line">
+                <span class="member-lv">Lv{{info.level || '—'}}</span>
+                {{if talent.a && talent.a.level}}
+                  {{each talentKeys key}}<span class="member-tal {{talent[key].level >= 10 ? 'high' : ''}}">{{talent[key].level}}</span>{{/each}}
+                {{else}}
+                  <span class="member-no-talent">暂无天赋</span>
+                {{/if}}
+              </div>
+            </div>
+            <div class="member-gear">
+              {{if weapon.img}}<span class="member-wicon s{{weapon.star == 4 ? 4 : (weapon.star == 3 ? 3 : 5)}}"><i class="img" style="background-image:url('{{_imgUrl(weapon.img)}}')"></i>{{if weapon.affix}}<em>{{weapon.affix}}</em>{{/if}}</span>{{else}}<span class="member-wicon unknown">?</span>{{/if}}
+              {{if artisImgs.length}}<span class="member-artis">{{each artisImgs img index}}{{if index < 4}}<i class="img" style="background-image:url('{{_imgUrl(img)}}')"></i>{{/if}}{{/each}}</span>{{/if}}
+            </div>
+          </div>
+          {{/each}}
+          {{if !(floor.display?.up?.avatars || []).length}}<div class="half-empty">暂无上半阵容</div>{{/if}}
+        </div>
+
+        <div class="half-col down">
+          <div class="half-label"><i></i>下半主力</div>
+          {{each floor.display?.down?.avatars || [] id}}
+          {{set info = avatars[id] || {} }}
+          {{set weapon = info.weapon || {} }}
+          {{set artisImgs = info.artisSet?.imgs || [] }}
+          {{set talent = info.talent || {} }}
+          {{set cons = info.cons != null ? info.cons : 0 }}
+          {{set star = info.star == 4 ? 4 : (info.star == 3 ? 3 : 5) }}
+          <div class="member star{{star}}">
+            <div class="portrait">
+              {{if info.face || info.gacha}}<span class="face" style="background-image:url('{{_imgUrl(info.face || info.gacha)}}')"></span>{{else}}<span class="paw face-empty"></span>{{/if}}
+            </div>
+            <div class="member-copy">
+              <div class="member-name-row">
+                <span class="member-name" title="{{info.abbr || info.name || ''}}">{{info.abbr || info.name || '未知角色'}}</span>
+                <span class="cons c{{cons}} {{info.exCons ? 'ex' : ''}}">{{cons}}</span>
+              </div>
+              <div class="member-line">
+                <span class="member-lv">Lv{{info.level || '—'}}</span>
+                {{if talent.a && talent.a.level}}
+                  {{each talentKeys key}}<span class="member-tal {{talent[key].level >= 10 ? 'high' : ''}}">{{talent[key].level}}</span>{{/each}}
+                {{else}}
+                  <span class="member-no-talent">暂无天赋</span>
+                {{/if}}
+              </div>
+            </div>
+            <div class="member-gear">
+              {{if weapon.img}}<span class="member-wicon s{{weapon.star == 4 ? 4 : (weapon.star == 3 ? 3 : 5)}}"><i class="img" style="background-image:url('{{_imgUrl(weapon.img)}}')"></i>{{if weapon.affix}}<em>{{weapon.affix}}</em>{{/if}}</span>{{else}}<span class="member-wicon unknown">?</span>{{/if}}
+              {{if artisImgs.length}}<span class="member-artis">{{each artisImgs img index}}{{if index < 4}}<i class="img" style="background-image:url('{{_imgUrl(img)}}')"></i>{{/if}}{{/each}}</span>{{/if}}
+            </div>
+          </div>
+          {{/each}}
+          {{if !(floor.display?.down?.avatars || []).length}}<div class="half-empty">暂无下半阵容</div>{{/if}}
+        </div>
+      </div>
+
+      {{if floor.levels.length}}
+      <div class="levels">
+        {{each floor.levels level}}
+        <div class="level-row">
+          <span class="level-index">第{{level.index}}间</span>
+          <span class="level-stars">{{if level.star >= 1}}★{{else}}☆{{/if}}{{if level.star >= 2}}★{{else}}☆{{/if}}{{if level.star >= 3}}★{{else}}☆{{/if}}</span>
+          <span class="level-time">{{level.up?.time || level.down?.time || '—'}}</span>
+          <div class="level-faces">
+            {{if (level.up?.avatars || []).length}}
+            <span class="face-set"><span class="half-tag">上</span>
+              {{each level.up.avatars id}}{{set info = avatars[id] || {} }}{{if info.face || info.gacha}}<i class="mini-face" style="background-image:url('{{_imgUrl(info.face || info.gacha)}}')"></i>{{else}}<i class="mini-face missing"></i>{{/if}}{{/each}}
+            </span>
+            {{/if}}
+            {{if (level.down?.avatars || []).length}}
+            <span class="face-set"><span class="half-tag down">下</span>
+              {{each level.down.avatars id}}{{set info = avatars[id] || {} }}{{if info.face || info.gacha}}<i class="mini-face" style="background-image:url('{{_imgUrl(info.face || info.gacha)}}')"></i>{{else}}<i class="mini-face missing"></i>{{/if}}{{/each}}
+            </span>
+            {{/if}}
+          </div>
+        </div>
+        {{/each}}
+      </div>
+      {{/if}}
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="notice">
+    <div class="notice-head"><span class="paw"></span><span>查询说明</span></div>
+    <ul>
+      <li><b>#上传深渊</b>会上传你的角色列表及当期深渊挑战数据，不会上传其他信息</li>
+      <li>角色装备、圣遗物与天赋取自当前最新面板数据</li>
+      <li>{{if view.totalCount}}本期已提交用户数 <b>{{view.totalCount}}</b> · {{/if}}高光与战报数据来自米游社，随时间更新，仅供参考</li>
+    </ul>
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>深境螺旋 · 本期战报</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

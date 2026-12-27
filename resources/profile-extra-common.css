@@ -1,0 +1,98 @@
+:root{--blue:#6fc4ff;--pink:#ffadcf;--peach:#ffa98f;--gold:#f6d48a;--taupe:#9b91a8;--ink:#e5e1ef;--muted:#8f88a2;--line:rgba(148,132,162,.46);--paw:url("{{@ pawUri}}")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px}
+body{background:#0e111a;color:var(--ink);-webkit-font-smoothing:antialiased;transform-origin:0 0;
+  font-family:"Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","WenQuanYi Micro Hei","Microsoft YaHei",sans-serif}
+.paw{display:inline-block;background:currentColor;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat}
+#container{position:relative;overflow:hidden;width:540px;padding-bottom:16px;background:linear-gradient(180deg,#0e111a 0%,#0f111c 48%,#13111d 100%)}
+.hero{position:relative;height:200px;overflow:hidden;background:linear-gradient(135deg,#2a1b2d 0%,#162035 55%,#2b1e29 100%)}
+.hero.short{height:168px}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 26%;display:block;filter:saturate(.88) brightness(.82)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,18,.08) 0%,rgba(10,12,20,.12) 35%,rgba(13,15,24,.64) 72%,#0e111a 100%)}
+.hero-default{position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,rgba(111,196,255,.18) 0 7%,transparent 8%),radial-gradient(circle at 16% 28%,rgba(255,173,207,.14) 0 11%,transparent 12%),radial-gradient(circle at 60% 72%,rgba(160,125,230,.13) 0 16%,transparent 17%),linear-gradient(135deg,#281d36 0%,#162235 55%,#2a202d 100%)}
+.hero-default .paw-bg{position:absolute;width:145px;height:145px;color:#9fd3ff;opacity:.16;right:8%;top:22%;transform:rotate(18deg)}
+.topbar{position:absolute;z-index:2;top:16px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;
+  background:linear-gradient(135deg,#2b86e6 0%,#54adff 100%);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:1.2px;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(84,173,255,.24),inset 0 1px 0 rgba(255,255,255,.40)}
+.chip .paw{width:15px;height:15px;color:#fff}
+.time-chip{padding:6px 12px;border-radius:999px;background:rgba(14,18,30,.68);border:1px solid rgba(255,255,255,.14);
+  color:#d4cee2;font-size:11px;font-weight:600;letter-spacing:.1px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.24)}
+.hero-copy{position:absolute;z-index:2;left:24px;right:24px;bottom:18px;min-width:0}
+.hero-kicker{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9.5px;letter-spacing:1.8px;color:#8ecbff;margin-bottom:1px}
+.hero-copy h1{font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:34px;font-weight:400;line-height:1.2;letter-spacing:.4px;color:#7ac7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.hero-sub{margin-top:2px;font-size:10.5px;font-weight:600;letter-spacing:.3px;color:#b8b0c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity{position:relative;z-index:3;display:flex;align-items:flex-end;gap:13px;margin:-43px 24px 0}
+.avatar{width:100px;height:100px;flex:none;border-radius:26px;overflow:hidden;border:5px solid rgba(255,255,255,.94);
+  background:linear-gradient(135deg,#33243a,#1c2a40);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.12)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar .avatar-paw{width:39px;height:39px;color:#6fc4ff;opacity:.8}
+.headline{flex:1;min-width:0;padding-bottom:2px}
+.headline h1{font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:34px;font-weight:400;line-height:1.2;letter-spacing:.4px;color:#7ac7ff;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 5px;margin-top:1px;font-size:10.5px;font-weight:600;letter-spacing:.3px;color:#9690aa}
+.meta b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;font-size:14px;line-height:1.2;letter-spacing:.5px;color:#a9c9e6}
+.meta .sep{color:#686179}
+.subline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:4px}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 11px;border-radius:999px;color:#fff;font-size:11px;font-weight:700;letter-spacing:.2px;background:linear-gradient(135deg,#2f9fea,#5ebdff);white-space:nowrap;box-shadow:0 4px 14px rgba(84,173,255,.22)}
+.subtitle{font-size:10.5px;color:#9690aa;letter-spacing:.1px}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 20px 0}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 20px 0}
+.stat-box{min-height:58px;padding:8px 11px 7px;border-radius:15px;background:rgba(255,255,255,.045);border:1.5px dashed rgba(148,132,162,.42);box-shadow:0 6px 16px rgba(0,0,0,.12);min-width:0}
+.stat-label{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;letter-spacing:.4px;color:#9b91a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-label::before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:currentColor}
+.stat-value{display:block;margin-top:2px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:23px;font-weight:400;line-height:1.08;white-space:nowrap}
+.stat-box.blue{color:#7ac7ff}.stat-box.gold{color:#f3d27a}.stat-box.pink{color:#ffaccc}.stat-box.purple{color:#d1b8f0}.stat-box.cyan{color:#91d9e6}.stat-box.peach{color:#ffb09a}.stat-box.green{color:#98d9aa}
+.stat-box.blue .stat-label{color:#8bb7db}.stat-box.gold .stat-label{color:#c5ad80}.stat-box.pink .stat-label{color:#d19cb1}.stat-box.purple .stat-label{color:#ad9bc7}.stat-box.cyan .stat-label{color:#82b8c4}.stat-box.peach .stat-label{color:#c99c8d}.stat-box.green .stat-label{color:#8ebf9e}
+.panel{position:relative;margin:12px 20px 0;padding:13px 14px 13px;border-radius:23px;overflow:hidden;background:rgba(255,255,255,.043);border:1.5px dashed var(--line);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.panel.blue{border-color:rgba(122,199,255,.34)}
+.panel.gold{border-color:rgba(243,210,122,.34)}
+.panel-head{display:flex;align-items:center;gap:7px;min-width:0;padding:0 2px}
+.panel-icon{width:26px;height:26px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(84,173,255,.14);color:#79c4ff}
+.panel-icon .paw{width:14px;height:14px}
+.panel-title{font-size:15px;font-weight:700;letter-spacing:.8px;color:#d7d0e4;white-space:nowrap}
+.panel-en{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9.5px;letter-spacing:1.3px;color:#6fbaff;padding-top:2px;white-space:nowrap}
+.panel-meta{margin-left:auto;font-size:9.5px;color:#9189a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-sub{margin:7px 2px 0;font-size:9.5px;line-height:1.55;color:#8f88a2}
+.panel-sub b{color:#b7d6ef;font-weight:600}
+.muted{color:#8f88a2}
+.empty{padding:22px 0 10px;text-align:center;font-size:11px;color:#9189a6}
+.more{margin:10px 20px 0;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.035);font-size:9px;line-height:1.5;color:#928aa7;text-align:center}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 24px 0;color:#8a819b;font-size:10px;letter-spacing:.2px}
+.ft .brand{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft .brand .paw{width:14px;height:14px;flex:none}
+.ft .gen{font-size:9.5px;color:#7d768f;white-space:nowrap}
+.page-head{margin:18px 20px 13px;padding:13px 16px;border-radius:19px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1.5px dashed rgba(148,132,162,.42)}
+.page-title{min-width:0;color:#d7d0e4;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-title strong{font-family:"HachiMaruPop","Noto Sans CJK SC",sans-serif;font-size:17px;font-weight:400;color:#7ac7ff;margin-right:6px}
+.page-num{flex:none;font-size:10px;color:#f3d27a;white-space:nowrap}
+
+/* 角色网格（avatar-list / character-list 共用） */
+.mini-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:11px 5px;margin-top:11px;padding-top:11px;border-top:1px dashed rgba(148,132,162,.30)}
+.mini-card{min-width:0;text-align:center}
+.mini-face{position:relative;width:50px;height:50px;margin:0 auto;border-radius:12px;border:1.5px solid #b99bea;overflow:hidden;background:#1b2033;box-shadow:0 4px 10px rgba(0,0,0,.26)}
+.mini-card.star5 .mini-face{border-color:#e8c878;box-shadow:0 0 0 1px rgba(243,210,122,.15),0 4px 10px rgba(0,0,0,.26)}
+.mini-face .img{display:block;width:100%;height:100%;background-size:cover;background-position:center top;background-repeat:no-repeat}
+.mini-cons{position:absolute;right:0;top:0;min-width:17px;height:17px;padding:0 3px;border-radius:0 0 0 8px;background:rgba(15,18,29,.9);color:#ffd484;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9px;display:flex;align-items:center;justify-content:center}
+.mini-lv{position:absolute;left:0;right:0;bottom:0;height:14px;line-height:14px;background:linear-gradient(180deg,transparent,rgba(8,10,18,.9));color:#e0d9ed;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8.5px;text-align:center}
+.mini-name{margin-top:5px;font-size:10px;font-weight:600;color:#d8d1e5;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-gear{display:flex;align-items:center;justify-content:center;gap:4px;height:18px;margin-top:3px}
+.mini-wicon{position:relative;width:17px;height:17px;border-radius:4px;background:#1b2033;border:1px solid #d8b86f;overflow:hidden}
+.mini-wicon .img{display:block;width:100%;height:100%;background-size:contain;background-position:center;background-repeat:no-repeat}
+.mini-awrap{width:17px;height:17px;border-radius:4px;overflow:hidden;border:1px solid #9c82ce;display:flex;background:#1b2033}
+.mini-awrap .img{width:100%;height:100%;background-size:cover;background-position:center;display:block}
+.mini-talents{display:flex;justify-content:center;gap:3px;margin-top:3px;height:12px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8.5px;color:#a69dbd;line-height:1.2}
+.mini-talents .hi{color:#ffd484}
+.mini-card.unowned{opacity:.48}
+.mini-card.unowned .mini-gear,.mini-card.unowned .mini-lv,.mini-card.unowned .mini-cons{display:none}
+.mini-unknown{display:block;width:17px;height:17px;line-height:17px;text-align:center;color:#706a81;font-family:"Gugi",sans-serif;font-size:9px}
+
+/* 圣遗物评级配色：D 灰 → C 绿 → B 蓝 → A 靛 → S 青 → SS 紫 → SSS 粉 → ACE 橙 → MAX 金红 */
+.grade-D{--grade:#a9a3b8;--grade-bg:rgba(169,163,184,.15);--grade-bd:rgba(169,163,184,.38);--grade-shadow:none;--grade-box:none}
+.grade-C{--grade:#80d4aa;--grade-bg:rgba(128,212,170,.13);--grade-bd:rgba(128,212,170,.40);--grade-shadow:none;--grade-box:none}
+.grade-B{--grade:#78bcff;--grade-bg:rgba(120,188,255,.13);--grade-bd:rgba(120,188,255,.42);--grade-shadow:none;--grade-box:none}
+.grade-A{--grade:#a8acff;--grade-bg:rgba(168,172,255,.14);--grade-bd:rgba(168,172,255,.42);--grade-shadow:none;--grade-box:none}
+.grade-S{--grade:#66dedf;--grade-bg:rgba(102,222,223,.13);--grade-bd:rgba(102,222,223,.42);--grade-shadow:0 0 8px rgba(102,222,223,.18);--grade-box:0 0 8px rgba(102,222,223,.14)}
+.grade-SS{--grade:#c49cff;--grade-bg:rgba(196,156,255,.15);--grade-bd:rgba(196,156,255,.45);--grade-shadow:0 0 9px rgba(196,156,255,.22);--grade-box:0 0 9px rgba(196,156,255,.18)}
+.grade-SSS{--grade:#ffc86b;--grade-bg:rgba(255,190,80,.15);--grade-bd:rgba(255,196,100,.50);--grade-shadow:0 0 9px rgba(255,179,64,.26);--grade-box:0 0 10px rgba(255,179,64,.20)}
+.grade-ACE{--grade:#ff7676;--grade-bg:rgba(255,88,88,.15);--grade-bd:rgba(255,102,102,.52);--grade-shadow:0 0 10px rgba(255,88,88,.28);--grade-box:0 0 10px rgba(255,88,88,.22)}
+.grade-MAX{--grade:#fff0f8;--grade-bg:linear-gradient(135deg,#b42b76,#ff78ba);--grade-bd:#ffc2e2;--grade-shadow:0 0 12px rgba(255,143,202,.60);--grade-box:0 0 14px rgba(255,107,184,.42)}

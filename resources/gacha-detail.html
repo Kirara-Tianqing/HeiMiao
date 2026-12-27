@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ fontFaces}}
+:root{--blue:#6fc4ff;--pink:#ffadcf;--peach:#ffa98f;--gold:#f6d48a;--taupe:#9b91a8;--ink:#e5e1ef;--muted:#8f88a2;
+  --paw:url("{{@ pawUri}}")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px}
+body{background:#0e111a;color:var(--ink);-webkit-font-smoothing:antialiased;transform-origin:0 0;
+  font-family:"Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","WenQuanYi Micro Hei","Microsoft YaHei",sans-serif}
+.paw{display:inline-block;background:currentColor;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat}
+
+#container{position:relative;overflow:hidden;width:540px;padding-bottom:16px;
+  background:linear-gradient(180deg,#0e111a 0%,#0f111c 48%,#13111d 100%)}
+#container.continuation{padding-top:18px}
+
+/* 顶部：#状态 同源头图 */
+.hero{position:relative;height:205px;overflow:hidden;background:linear-gradient(135deg,#2a1b2d 0%,#162035 55%,#2b1e29 100%)}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block;filter:saturate(.88) brightness(.82)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,18,.08) 0%,rgba(10,12,20,.12) 35%,rgba(13,15,24,.64) 72%,#0e111a 100%)}
+.hero-default{position:absolute;inset:0;background:
+  radial-gradient(circle at 78% 18%,rgba(111,196,255,.18) 0 7%,transparent 8%),
+  radial-gradient(circle at 16% 28%,rgba(255,173,207,.14) 0 11%,transparent 12%),
+  radial-gradient(circle at 60% 72%,rgba(160,125,230,.13) 0 16%,transparent 17%),
+  linear-gradient(135deg,#281d36 0%,#162235 55%,#2a202d 100%)}
+.hero-default .paw-bg{position:absolute;width:150px;height:150px;color:#9fd3ff;opacity:.16;right:8%;top:24%;transform:rotate(18deg)}
+.topbar{position:absolute;z-index:2;top:16px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notice-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;
+  background:linear-gradient(135deg,#2b86e6 0%,#54adff 100%);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:1.2px;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(84,173,255,.24),inset 0 1px 0 rgba(255,255,255,.40)}
+.notice-chip .paw{width:15px;height:15px;color:#fff}
+.time-chip{padding:6px 12px;border-radius:999px;background:rgba(14,18,30,.68);border:1px solid rgba(255,255,255,.14);
+  color:#d4cee2;font-size:11px;font-weight:600;letter-spacing:.1px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.24)}
+.time-chip b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;letter-spacing:.25px}
+
+/* QQ 头像 + 标题 */
+.identity{position:relative;z-index:3;display:flex;align-items:flex-end;gap:13px;margin:-43px 24px 0}
+.avatar{width:100px;height:100px;flex:none;border-radius:26px;overflow:hidden;border:5px solid rgba(255,255,255,.94);
+  background:linear-gradient(135deg,#33243a,#1c2a40);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.12)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar .avatar-paw{width:39px;height:39px;color:#6fc4ff;opacity:.8}
+.headline{flex:1;min-width:0;padding-bottom:2px}
+.headline h1{font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:34px;font-weight:400;line-height:1.2;
+  letter-spacing:.4px;color:#7ac7ff;white-space:normal;overflow-wrap:anywhere;word-break:break-word;}
+.game-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 5px;margin-top:1px;font-size:10.5px;font-weight:600;letter-spacing:.3px;color:#9690aa}
+.game-meta b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;font-size:14px;line-height:1.2;letter-spacing:.5px;color:#a9c9e6}
+.game-meta .sep{color:#686179}
+.subline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:4px}
+.uid-pill{display:inline-flex;align-items:center;height:22px;padding:0 11px;border-radius:999px;color:#fff;font-size:11px;
+  font-weight:700;letter-spacing:.2px;background:linear-gradient(135deg,#2f9fea,#5ebdff);white-space:nowrap;
+  box-shadow:0 4px 14px rgba(84,173,255,.22)}
+.subtitle{font-size:10.5px;color:#9690aa;letter-spacing:.1px;white-space:nowrap}
+
+/* 原版六项概览 */
+.overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 20px 0}
+.ov-item{min-height:58px;padding:8px 11px 7px;border-radius:15px;background:rgba(255,255,255,.045);
+  border:1.5px dashed rgba(148,132,162,.42);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.ov-label{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;letter-spacing:.4px;color:#9b91a8;white-space:nowrap}
+.ov-label::before{content:"";width:5px;height:5px;flex:none;border-radius:50%;background:currentColor}
+.ov-value{display:block;margin-top:2px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:24px;font-weight:400;line-height:1.08;white-space:nowrap}
+.ov-item.blue{color:#7ac7ff}.ov-item.gold{color:#f3d27a}.ov-item.pink{color:#ffaccc}
+.ov-item.purple{color:#d1b8f0}.ov-item.cyan{color:#91d9e6}.ov-item.peach{color:#ffb09a}
+.ov-item.blue .ov-label{color:#8bb7db}.ov-item.gold .ov-label{color:#c5ad80}.ov-item.pink .ov-label{color:#d19cb1}
+.ov-item.purple .ov-label{color:#ad9bc7}.ov-item.cyan .ov-label{color:#82b8c4}.ov-item.peach .ov-label{color:#c99c8d}
+
+/* 欧皇度（原版 data.luck） */
+.luck{position:relative;margin:11px 20px 0;padding:12px 14px 11px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(255,255,255,.062),rgba(255,255,255,.026));
+  border:1.5px dashed rgba(148,132,162,.46);box-shadow:0 10px 26px rgba(0,0,0,.17);
+  --luck-color:{{view.luckColor}}}
+.luck::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--luck-color);opacity:.85}
+.luck-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.luck-main{min-width:0}
+.luck-label{font-size:9.5px;letter-spacing:1.1px;color:#9d95b4}
+.luck-title{margin-top:1px;font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:31px;font-weight:400;
+  line-height:1.18;color:var(--luck-color);white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.22)}
+.luck-desc{margin-top:2px;font-size:10.5px;color:#aaa2bb;letter-spacing:.1px;white-space:nowrap}
+.luck-desc strong{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;font-size:13px;color:var(--luck-color);letter-spacing:.3px}
+.luck-highlight{flex:none;min-width:124px;padding-left:12px;border-left:1.5px dashed rgba(148,132,162,.32);text-align:right}
+.luck-line-label{display:block;font-size:9.5px;color:#9d95b4;letter-spacing:.3px}
+.luck-line-value{margin-top:1px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:31px;font-weight:400;line-height:1.05;color:var(--luck-color);white-space:nowrap}
+.luck-line-value small{font-family:"Noto Sans CJK SC",sans-serif;font-size:10.5px;font-weight:700;color:#b3a4ae;margin-left:3px;letter-spacing:.1px}
+.luck-expect{display:block;margin-top:1px;font-size:9.5px;color:#8e87a2;white-space:nowrap}
+.luck-stat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px;padding-top:9px;border-top:1.5px dashed rgba(148,132,162,.28)}
+.luck-stat.single{display:block;text-align:center;padding-top:8px}
+.luck-stat-item{min-width:0;text-align:center}
+.luck-stat-item strong{display:block;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:17px;font-weight:400;line-height:1.2;color:#f0ebfa;white-space:nowrap}
+.luck-stat-item span{display:block;margin-top:1px;font-size:8.5px;line-height:1.32;color:#9890ab;overflow-wrap:anywhere}
+.luck-stat-item em{display:block;margin-top:1px;font-style:normal;font-size:8.5px;line-height:1.3;color:var(--luck-color);overflow-wrap:anywhere}
+.luck-stat.single .luck-stat-item strong{font-family:"Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:15px;font-weight:700;color:var(--luck-color)}
+.luck-stat.single .luck-stat-item span{margin-top:3px;font-size:10.5px}
+.luck-tip{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(148,132,162,.22);font-size:9px;line-height:1.45;color:#e2a873}
+
+/* 原版帮助提示 */
+.ck-hint{margin:10px 24px 0;font-size:9.5px;line-height:1.55;color:#8f88a2;letter-spacing:.1px}
+.ck-hint strong{font-weight:600;color:#8fc2e5}
+
+/* 出金柱形图时间轴 */
+.panel{position:relative;margin:12px 20px 0;padding:13px 14px 12px;border-radius:23px;overflow:hidden;
+  background:rgba(255,255,255,.043);border:1.5px dashed rgba(148,132,162,.48);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.section-head{display:flex;align-items:center;gap:7px;min-width:0;padding:0 2px}
+.panel-icon{width:26px;height:26px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(84,173,255,.14);color:#79c4ff}
+.panel-icon .paw{width:14px;height:14px}
+.section-title{font-size:15px;font-weight:700;letter-spacing:.8px;color:#d7d0e4;white-space:nowrap}
+.section-en{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:9.5px;letter-spacing:1.3px;color:#6fbaff;padding-top:2px;white-space:nowrap}
+.section-meta{margin-left:auto;font-size:9.5px;color:#9189a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-tip{margin:6px 2px 0;font-size:9px;line-height:1.35;color:#817a95;letter-spacing:.1px}
+.gacha-list{position:relative;margin-top:9px}
+.gacha-row{--tier:#7ac7ff;position:relative;display:flex;align-items:center;gap:8px;min-height:36px}
+.gacha-row + .gacha-row{margin-top:6px}
+.gacha-row.gold{--tier:#ffeb73;--bar:linear-gradient(90deg,#efc44f,#ffeb73);--bar-ink:#604200}
+.gacha-row.good{--tier:#37bf62;--bar:linear-gradient(90deg,#168b2c,#25aa4c);--bar-ink:#fff}
+.gacha-row.normal{--tier:#9a78dc;--bar:linear-gradient(90deg,#6939b7,#8660d4);--bar-ink:#fff}
+.gacha-row.bad{--tier:#cb6666;--bar:linear-gradient(90deg,#9d3333,#bd4848);--bar-ink:#fff}
+.date{position:relative;flex:none;width:51px;height:30px;display:flex;align-items:center;padding-left:12px;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:10.5px;letter-spacing:.2px;color:#b8b0c9;white-space:nowrap}
+.date::before{content:"";position:absolute;left:3px;top:-12px;bottom:-12px;width:1px;
+  background:linear-gradient(180deg,rgba(148,132,162,.48),rgba(148,132,162,.20))}
+.gacha-row:first-child .date::before{top:50%}
+.gacha-row:last-child .date::before{bottom:50%}
+.date .dot{position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--tier);box-shadow:0 0 0 2px #10131d}
+.name{flex:none;width:72px;text-align:right;font-size:11.5px;font-weight:600;line-height:1.2;color:#a7a0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gacha-row.up .name{color:#ffd484}
+.gacha-row.pity .name{color:#9fd3ff}
+.icon{flex:none;width:36px;height:36px;border-radius:10px;overflow:hidden;border:2px solid var(--tier);
+  background:#1b2033;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.icon span{display:block;width:100%;height:100%;background-size:cover;background-position:center top;background-repeat:no-repeat}
+.icon.weapon{padding:3px}
+.icon.weapon span{background-size:contain;background-position:center}
+.process{flex:1;min-width:0;height:30px;padding:3px;border-radius:11px;display:flex;align-items:center;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.055);box-shadow:inset 0 1px 3px rgba(0,0,0,.14)}
+.bar{position:relative;flex:none;height:24px;min-width:24px;padding:0 6px;border-radius:8px;display:flex;align-items:center;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:12px;font-weight:400;line-height:1;white-space:nowrap;
+  background:var(--bar);color:var(--bar-ink);box-shadow:0 2px 5px rgba(0,0,0,.22)}
+.bar.has-up{padding-right:31px}
+.bar.up-out{padding-right:6px}
+.bar.up-out .up-tag{left:calc(100% + 5px);right:auto}
+.up-tag{position:absolute;right:4px;top:4px;height:16px;padding:0 5px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#f7d584,#e3a640);color:#4b3200;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8px;line-height:1;
+  box-shadow:0 0 0 1px rgba(17,20,32,.45);white-space:nowrap;letter-spacing:.2px}
+.empty{padding:22px 0 12px;text-align:center;font-size:11px;color:#9189a6}
+.gacha-more{margin-top:9px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.035);font-size:9px;line-height:1.5;color:#928aa7;text-align:center}
+
+/* 续页（原版分页时后续图片不带大 banner） */
+.page-head{margin:0 20px;padding:13px 16px;border-radius:19px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1.5px dashed rgba(148,132,162,.42)}
+.page-title{min-width:0;color:#d7d0e4;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-title strong{font-family:"HachiMaruPop","Noto Sans CJK SC",sans-serif;font-size:17px;font-weight:400;color:#7ac7ff;margin-right:6px}
+.page-num{flex:none;font-size:10px;color:#f3d27a;white-space:nowrap}
+
+/* 页脚 */
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 24px 0;color:#8a819b;font-size:10px;letter-spacing:.2px}
+.ft .brand{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft .brand .paw{width:14px;height:14px;flex:none}
+.ft .gen{font-size:9.5px;color:#7d768f;white-space:nowrap}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container" class="{{if view.isContinuation}}continuation{{/if}}">
+  {{if view.isContinuation}}
+  <div class="page-head">
+    <div class="page-title"><strong>{{view.userName}}</strong>UID {{uid}} · {{view.poolName}}池抽卡记录</div>
+    <span class="page-num">第 {{view.pageInfo.page}}/{{view.pageInfo.total}} 张</span>
+  </div>
+  {{else}}
+  <div class="hero">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="notice-chip"><span class="paw"></span><span>抽卡记录</span></div>
+      <div class="time-chip"><b>{{view.gameLabel}} · {{view.poolName}}池</b></div>
+    </div>
+  </div>
+
+  <div class="identity">
+    <div class="avatar">{{if avatarDataUrl}}<img src="{{avatarDataUrl}}" alt="">{{else}}<span class="paw avatar-paw"></span>{{/if}}</div>
+    <div class="headline">
+      <h1 style="font-size:{{view.nameSize}}px">{{view.userName}}</h1>
+      <div class="game-meta">
+        {{if view.gameName}}<span>游戏昵称</span><b>{{view.gameName}}</b><span class="sep">·</span>{{/if}}
+        <span>游戏UID</span><b>{{uid}}</b>
+      </div>
+      <div class="subline">
+        <span class="uid-pill">{{view.poolName}}池</span>
+        <span class="subtitle">共 {{view.stat.allNum}} 抽 · {{view.stat.fiveNum}} 金</span>
+      </div>
+    </div>
+  </div>
+
+  {{if view.statItems.length}}
+  <div class="overview">
+    {{each view.statItems item}}
+    <div class="ov-item {{item.tone}}">
+      <span class="ov-label">{{item.label}}</span>
+      <strong class="ov-value">{{item.value}}</strong>
+    </div>
+    {{/each}}
+  </div>
+  {{/if}}
+
+  {{if view.luck}}
+  <div class="luck">
+    <div class="luck-top">
+      <div class="luck-main">
+        <div class="luck-label">欧皇度</div>
+        <div class="luck-title">{{view.luck.title}}</div>
+        <div class="luck-desc">运气超过 <strong>{{view.luck.percent}}%</strong> 的{{view.game === 'sr' ? '开拓者' : '旅行者'}}</div>
+      </div>
+      <div class="luck-highlight">
+        <span class="luck-line-label">{{view.luck.lineLabel}}</span>
+        <div class="luck-line-value">{{view.luck.lineValue}}<small>抽</small></div>
+        <span class="luck-expect">{{view.luck.lineExpectText}}</span>
+      </div>
+    </div>
+    {{if view.luck.isUpPool}}
+    <div class="luck-stat">
+      <div class="luck-stat-item">
+        <strong>{{view.luck.fiveAvg}}</strong>
+        <span>平均出金<br>期望{{view.luck.fiveExpect}}</span>
+        <em>超过{{view.luck.fivePercent}}%</em>
+      </div>
+      {{if view.luck.smallNum > 0}}
+      <div class="luck-stat-item">
+        <strong>{{view.luck.noWaiRate}}%</strong>
+        <span>小保底不歪 {{view.luck.smallWin}}/{{view.luck.smallNum}}<br>期望{{view.luck.upRate}}%</span>
+        <em>超过{{view.luck.winPercent}}%</em>
+      </div>
+      {{/if}}
+      <div class="luck-stat-item">
+        <strong>{{view.luck.bigNum}}</strong>
+        <span>大保底</span>
+      </div>
+      <div class="luck-stat-item">
+        <strong>{{view.luck.maxUpStreak}}</strong>
+        <span>最多连UP</span>
+      </div>
+      <div class="luck-stat-item">
+        <strong>{{view.luck.maxWaiStreak}}</strong>
+        <span>最多连歪</span>
+      </div>
+    </div>
+    {{else}}
+    <div class="luck-stat single">
+      <div class="luck-stat-item">
+        <strong>{{view.luck.desc}}</strong>
+        <span>{{view.luck.compareText}}</span>
+      </div>
+    </div>
+    {{/if}}
+    {{if view.luck.fewSample}}<div class="luck-tip">样本较少，仅供参考</div>{{/if}}
+    {{if view.luck.hasNewPool}}<div class="luck-tip">最新卡池数据暂未收录，新卡池中的UP判定可能不准，待卡池数据更新后即可恢复</div>{{/if}}
+  </div>
+  {{/if}}
+
+  <div class="ck-hint"><strong>{{view.gameHash}}抽卡帮助</strong>获取抽卡链接，<strong>{{view.gameHash}}更新抽卡记录</strong>更新抽卡信息，<strong>{{view.gameHash}}抽卡统计</strong><strong>{{view.gameHash}}角色统计</strong>可查看按卡池分析结果</div>
+  {{/if}}
+
+  <div class="panel">
+    <div class="section-head">
+      <span class="panel-icon"><span class="paw"></span></span>
+      <span class="section-title">出金柱形图</span>
+      <span class="section-en">FIVE-STAR TIMELINE</span>
+      <span class="section-meta">{{view.poolName}}池 · {{view.stat.fiveNum}} 金</span>
+    </div>
+    <div class="chart-tip">柱长为出金所用抽数（按 {{view.max}} 抽折算），越短越欧</div>
+
+    {{if view.rows.length}}
+    <div class="gacha-list">
+      {{each view.rows row}}
+      <div class="gacha-row {{row.tier}}{{if row.isUp}} up{{/if}}{{if row.isPity}} pity{{/if}}">
+        <div class="date"><span class="dot"></span><span class="date-text">{{row.showDate ? row.date : ''}}</span></div>
+        <div class="name" title="{{row.name}}">{{row.name}}</div>
+        <div class="icon {{row.kind}}"><span style="background-image:url('{{_imgUrl(row.img)}}')"></span></div>
+        <div class="process">
+          <div class="bar{{if row.isUp}} has-up{{/if}}{{if row.upOutside}} up-out{{/if}}" style="width:{{row.percent}}%">
+            <span class="bar-num">{{row.count}}</span>
+            {{if row.isUp}}<span class="up-tag">UP</span>{{/if}}
+          </div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="empty">暂无五星记录</div>
+    {{/if}}
+
+    {{if view.hiddenNum}}
+    <div class="gacha-more">仅显示最近 {{view.shownNum}} 条记录，更早的 {{view.hiddenNum}} 条未显示（顶部统计包含全部记录），发送 {{view.gameHash}}{{view.poolName}}全部记录 查看全部</div>
+    {{/if}}
+    {{if view.pageInfo}}
+    <div class="gacha-more">第 {{view.pageInfo.page}}/{{view.pageInfo.total}} 张 · 第 {{view.pageInfo.from}}~{{view.pageInfo.to}} 条，共 {{view.pageInfo.count}} 条五星记录</div>
+    {{/if}}
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>抽卡记录 · {{view.poolName}}池 · UID {{uid}}</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

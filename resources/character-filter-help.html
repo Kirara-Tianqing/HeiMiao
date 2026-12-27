@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{@ commonCss}}
+.entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.entry{padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.04);min-width:0}
+.entry strong{display:block;font-size:10px;font-weight:700;line-height:1.4;color:#7ac7ff;word-break:break-word}
+.entry span{display:block;margin-top:3px;font-size:9px;line-height:1.5;color:#9a92ad}
+.dim-row{display:flex;gap:9px;padding:8px 2px;border-top:1px dashed rgba(148,132,162,.24)}
+.dim-row:first-child{border-top:none}
+.dim-name{flex:none;width:88px;font-size:9.5px;font-weight:700;color:#f3d27a;line-height:1.55}
+.dim-vals{flex:1;min-width:0;font-size:9px;line-height:1.55;color:#aaa2bc;word-break:break-word}
+.help-note{margin:11px 20px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px dashed rgba(148,132,162,.3);font-size:9px;line-height:1.6;color:#9189a6}
+.help-note b{color:#a9cbe3;font-weight:600}
+</style>
+</head>
+<body {{sys.scale}}>
+<div id="container">
+  <div class="hero short">
+    {{if backgroundDataUrl}}<img class="hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hero-default"><span class="paw paw-bg"></span></div>{{/if}}
+    <div class="hero-shade"></div>
+    <div class="topbar">
+      <div class="chip"><span class="paw"></span><span>角色筛选帮助</span></div>
+      <div class="time-chip">CHARACTER FILTER</div>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-kicker">FILTER GUIDE</div>
+      <h1>角色筛选帮助</h1>
+      <div class="hero-sub">多个条件可用空格、逗号、顿号、斜杠或 + 分隔</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">入口指令</span><span class="panel-en">COMMANDS</span><span class="panel-meta">{{view.entries.length}} 项</span></div>
+    <div class="entry-grid">
+      {{each view.entries item}}
+      <div class="entry"><strong>{{item.cmd}}</strong><span>{{item.desc}}</span></div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">支持的筛选条件</span><span class="panel-en">FILTERS</span><span class="panel-meta">{{view.dimensions.length}} 类</span></div>
+    <div class="panel-sub">不同类别为“且（AND）”，同一类别多个值为“或（OR）”，角色名为“并集加入”。</div>
+    <div style="margin-top:6px">
+      {{each view.dimensions dim}}
+      <div class="dim-row"><div class="dim-name">{{dim.name}}</div><div class="dim-vals">{{dim.values}}</div></div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span class="panel-icon"><span class="paw"></span></span><span class="panel-title">组合与排序示例</span><span class="panel-en">EXAMPLES</span><span class="panel-meta">发生筛选时按条件顺序分组排序</span></div>
+    <div class="entry-grid">
+      {{each view.examples ex}}
+      <div class="entry"><strong>{{ex.cmd}}</strong><span>{{ex.desc}}</span></div>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="help-note">
+    <b>说明：</b>主词条筛选依据为喵喵通用圣遗物评分规则（该部位主词条权重满分），不含特定武器或套装动态变体。<br>
+    治疗/护盾/减抗/减防依据角色技能、固有天赋及已拥有角色当前命座提取（未拥有角色按 0 命判定）。<br>
+    金数仅统计当前筛选结果中已拥有的五星角色与已装备五星武器，不含免费获取及背包未装备武器。
+  </div>
+
+  <div class="ft">
+    <span class="brand"><span class="paw"></span><span>角色筛选帮助</span></span>
+    <span class="gen">TRSS-Yunzai {{view.yunzaiVersion}} · Miao {{view.miaoVersion}}</span>
+  </div>
+</div>
+</body>
+</html>

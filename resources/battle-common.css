@@ -1,0 +1,114 @@
+:root{--blue:#6fc4ff;--pink:#ffadcf;--peach:#ffa98f;--gold:#f6d48a;--taupe:#9b91a8;--ink:#e5e1ef;--muted:#8f88a2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:600px}
+body{background:#0e111a;color:var(--ink);-webkit-font-smoothing:antialiased;transform-origin:0 0;
+  font-family:"Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","WenQuanYi Micro Hei","Microsoft YaHei",sans-serif}
+.paw{display:inline-block;background:currentColor;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat}
+
+#container{position:relative;overflow:hidden;width:600px;padding-bottom:15px;
+  background:linear-gradient(180deg,#0e111a 0%,#0f111c 48%,#13111d 100%)}
+
+/* 顶部：#状态 同源头图 */
+.hero{position:relative;height:222px;overflow:hidden;background:linear-gradient(135deg,#2a1b2d 0%,#162035 55%,#2b1e29 100%)}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block;filter:saturate(.9) brightness(.82)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,18,.06) 0%,rgba(10,12,20,.14) 35%,rgba(13,15,24,.66) 73%,#0e111a 100%)}
+.hero-default{position:absolute;inset:0;background:
+  radial-gradient(circle at 78% 18%,rgba(111,196,255,.18) 0 7%,transparent 8%),
+  radial-gradient(circle at 16% 28%,rgba(255,173,207,.14) 0 11%,transparent 12%),
+  radial-gradient(circle at 60% 72%,rgba(160,125,230,.13) 0 16%,transparent 17%),
+  linear-gradient(135deg,#281d36 0%,#162235 55%,#2a202d 100%)}
+.hero-default .paw-bg{position:absolute;width:150px;height:150px;color:#9fd3ff;opacity:.16;right:8%;top:24%;transform:rotate(18deg)}
+.topbar{position:absolute;z-index:2;top:16px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notice-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;
+  background:linear-gradient(135deg,#54adff 0%,#7fc9ff 100%);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:1.2px;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(84,173,255,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+.notice-chip .paw{width:15px;height:15px;color:#fff}
+.time-chip{padding:6px 12px;border-radius:999px;background:rgba(14,18,30,.68);border:1px solid rgba(255,255,255,.14);
+  color:#d4cee2;font-size:11px;font-weight:600;letter-spacing:.1px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.24)}
+.time-chip b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;letter-spacing:.4px;color:#b8b0c9}
+
+/* 圆形徽章 + 标题 */
+.identity{position:relative;z-index:3;display:flex;align-items:flex-end;gap:13px;margin:-49px 24px 0}
+.emblem-wrap{position:relative;flex:none;width:102px;height:102px}
+.emblem{width:100%;height:100%;border-radius:30px;overflow:hidden;border:5px solid rgba(255,255,255,.97);
+  background:radial-gradient(circle at 48% 36%,#2a3f60 0%,#141c2e 58%,#0f1421 100%);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.12)}
+.emblem .img{display:block;width:100%;height:100%;background-size:contain;background-repeat:no-repeat;background-position:center}
+.emblem .emblem-paw{width:41px;height:41px;color:#6fc4ff;opacity:.8}
+.emblem-badge{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);height:22px;padding:0 9px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#54adff,#7fc9ff);color:#fff;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:11px;line-height:1;white-space:nowrap;
+  box-shadow:0 0 0 2px #0e111a,0 4px 12px rgba(84,173,255,.35)}
+.headline{flex:1;min-width:0;padding-bottom:2px}
+.headline h1{font-family:"HachiMaruPop","Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:36px;font-weight:700;line-height:1.2;
+  letter-spacing:1px;color:#7ac7ff;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.22)}
+.game-uid{display:flex;align-items:baseline;gap:5px;margin-top:1px;font-size:10.5px;font-weight:600;letter-spacing:.3px;color:#9690aa;white-space:nowrap}
+.game-uid b{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-weight:400;font-size:14px;line-height:1.2;letter-spacing:.5px;color:#a9c9e6}
+.subline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:4px}
+.version-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border-radius:999px;
+  background:rgba(255,173,207,.10);border:1px solid rgba(255,173,207,.30);color:#ffaed0;font-size:10.5px;font-weight:700;white-space:nowrap}
+.version-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f3d27a}
+.subtitle{font-size:10.5px;color:#9690aa;letter-spacing:.1px;white-space:nowrap}
+.hint{margin:10px 24px 0;font-size:10.5px;line-height:1.5;color:#8f88a2;letter-spacing:.1px}
+.hint b{font-weight:600;color:#7fb6dd}
+
+/* 概览数据 */
+.summary{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:11px 20px 0}
+.summary.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{position:relative;overflow:hidden;min-height:70px;padding:10px 13px 9px;border-radius:18px;
+  background:rgba(255,255,255,.045);border:1.5px dashed rgba(148,132,162,.46);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.metric .label{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.4px;color:#9b91a8;white-space:nowrap}
+.metric .label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor}
+.metric strong{display:flex;align-items:baseline;gap:4px;margin-top:5px;font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:27px;font-weight:400;line-height:1;color:var(--accent);white-space:nowrap}
+.metric strong small{font-family:"Noto Sans CJK SC","Noto Sans SC",sans-serif;font-size:10.5px;font-weight:700;color:#b3a4ae;letter-spacing:.2px}
+.metric.blue{--accent:#7ac7ff}.metric.blue .label{color:#8bb7db}
+.metric.pink{--accent:#ffb3cc}.metric.pink .label{color:#d19cb1}
+.metric.gold{--accent:#f3d27a}.metric.gold .label{color:#c5ad80}
+.metric.mint{--accent:#8bd3a4}.metric.mint .label{color:#92ba9f}
+.metric .metric-wm{position:absolute;right:8px;bottom:7px;width:30px;height:30px;opacity:.10;color:var(--accent);transform:rotate(16deg)}
+
+/* 分区标题 */
+.section{position:relative;margin:14px 18px 0}
+.section-head{display:flex;align-items:center;gap:8px;padding:0 6px;min-width:0}
+.panel-icon{width:26px;height:26px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(84,173,255,.14);color:#79c4ff}
+.panel-icon .paw{width:14px;height:14px}
+.section-title{font-size:15px;font-weight:700;letter-spacing:1px;color:#d7d0e4;white-space:nowrap}
+.section-en{font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:10.5px;letter-spacing:1.5px;color:#6fbaff;padding-top:1px;white-space:nowrap}
+.section-meta{margin-left:auto;max-width:50%;font-size:10px;color:#8e86a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 通用卡片 */
+.panel{position:relative;margin-top:10px;padding:11px 12px 12px;border-radius:22px;overflow:hidden;
+  background:rgba(255,255,255,.043);border:1.5px dashed rgba(148,132,162,.48);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.panel > *:not(.wm){position:relative;z-index:1}
+.panel .wm{position:absolute;z-index:0;right:7px;bottom:8px;width:104px;height:104px;color:#d3a8c5;opacity:.065;transform:rotate(16deg);pointer-events:none}
+
+/* 小头像与徽标 */
+.portrait{position:relative;flex:none;border-radius:11px;padding:2px;background:linear-gradient(135deg,var(--halo1,#f7d584),var(--halo2,#dba747));
+  box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.13)}
+.portrait .face{display:block;width:100%;height:100%;border-radius:9px;background-size:cover;background-position:center top;background-color:#1f2030}
+.star4{--halo1:#c2a6f0;--halo2:#917bd8}
+.star5{--halo1:#f7d584;--halo2:#dba747}
+.star3{--halo1:#98c9ef;--halo2:#6a9ed0}
+.lvb{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);height:13px;padding:0 5px;border-radius:999px;background:#111624;color:#c9dfef;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8.5px;line-height:13px;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.09);z-index:2}
+.cons{display:inline-flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;padding:0;border-radius:4px;
+  font-family:"Gugi","Noto Sans CJK SC",sans-serif;font-size:8.5px;font-weight:400;line-height:1;text-align:center;color:#fff;box-shadow:0 0 0 1.25px #111420;z-index:2}
+.cons.c0{background:#82768f}.cons.c1{background:#78c5d2}.cons.c2{background:#84c9a1}.cons.c3{background:#6bb7db}
+.cons.c4{background:#839ae1}.cons.c5{background:#ad98e3}.cons.c6{background:#ff9d7f}
+.cons.ex{background:linear-gradient(135deg,#ff9db2,#ffd275,#8bd4bf,#92b9ff,#c5a1ef)}
+
+/* 查询说明 */
+.notice{margin:12px 18px 0;padding:11px 13px 10px;border-radius:20px;background:rgba(255,255,255,.035);border:1.5px dashed rgba(148,132,162,.42)}
+.notice-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:11px;font-weight:700;color:#cfc6dc}
+.notice-head .paw{width:14px;height:14px;color:#7fc8ff}
+.notice ul{list-style:none}
+.notice li{position:relative;margin-top:4px;padding-left:11px;font-size:10px;line-height:1.55;color:#958da9}
+.notice li::before{content:"";position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;background:#f18bb1}
+.notice b{font-weight:600;color:#9ac9ef}
+.notice .gold{color:#f3d27a;font-weight:600}
+
+/* 页脚 */
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 24px 0;color:#8a819b;font-size:9.5px;letter-spacing:.2px}
+.ft .brand{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft .brand .paw{width:14px;height:14px;flex:none}
+.ft .gen{font-size:9px;color:#7d768f;white-space:nowrap}
