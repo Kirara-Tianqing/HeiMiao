@@ -1,7 +1,7 @@
 {
   "name": "HeiMiao",
-  "version": "1.6.0",
-  "description": "miao-plugin 增强：提供面板自动切换、深色练度统计、黑夜主题与 WIKI 扩展，23 项功能均可独立开关，支持黑猫设置与锅巴网页设置",
+  "version": "1.6.1",
+  "description": "miao-plugin 增强：提供面板自动切换、深色练度统计与黑夜主题，18 项实际生效的功能均可独立开关，支持黑猫设置与锅巴网页设置",
   "type": "module",
   "main": "index.js",
   "keywords": [

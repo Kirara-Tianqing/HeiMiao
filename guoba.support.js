@@ -49,7 +49,7 @@ export function supportGuoba () {
     pluginInfo: {
       name: 'HeiMiao',
       title: 'HeiMiao',
-      description: `miao-plugin 增强控制台：${FEATURE_COUNT} 项独立开关，覆盖面板更新、黑夜主题、抽卡、战报与 WIKI`,
+      description: `miao-plugin 增强控制台：${FEATURE_COUNT} 项独立开关，覆盖面板更新、黑夜主题、抽卡与战报`,
       author: 'HeiMiao contributors',
       isV3: true,
       isV2: false,

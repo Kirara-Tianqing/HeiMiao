@@ -146,44 +146,6 @@ export const FEATURE_GROUPS = [
       },
     ],
   },
-  {
-    id: 'wiki',
-    code: 'WIKI',
-    title: 'WIKI 查询',
-    subtitle: '日历、素材与角色资料的黑夜主题',
-    items: [
-      {
-        key: 'wikiCalendarTheme',
-        label: '日历 · 黑夜主题',
-        desc: '#日历 / #星铁日历 等日历图片',
-        aliases: ['日历', '日历主题', 'wiki日历'],
-      },
-      {
-        key: 'wikiTodayTheme',
-        label: '今日素材 · 黑夜主题',
-        desc: '#今日素材 / #明日天赋 图片',
-        aliases: ['今日素材', '今日素材主题', '素材主题'],
-      },
-      {
-        key: 'wikiCharacterWikiTheme',
-        label: '角色图鉴 · 黑夜主题',
-        desc: '#刻晴图鉴 / #刻晴资料 角色资料图',
-        aliases: ['角色图鉴', '角色图鉴主题', '图鉴主题'],
-      },
-      {
-        key: 'wikiCharacterMaterialTheme',
-        label: '角色材料 · 黑夜主题',
-        desc: '#刻晴材料 角色养成材料图',
-        aliases: ['角色材料', '角色材料主题', '材料主题'],
-      },
-      {
-        key: 'wikiCharacterTalentTheme',
-        label: '角色天赋 · 黑夜主题',
-        desc: '#刻晴天赋 / #刻晴命座 等天赋图',
-        aliases: ['角色天赋', '角色天赋主题', '天赋主题', '命座主题'],
-      },
-    ],
-  },
 ]
 
 export const FEATURE_LIST = FEATURE_GROUPS.flatMap((group) => group.items)

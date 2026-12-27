@@ -1,5 +1,6 @@
 /**
- * miao WIKI 扩展主题：尽量保留原模板结构与排布，仅替换为黑夜主题配色。
+ * 实验性 WIKI 扩展主题（未接入 index.js，不使用功能开关）。
+ * 当前 WIKI 指令继续使用 miao 原版图片；保留此模块便于以后独立维护。
  * - wiki/calendar              #日历 / #星铁日历 / #绝区零日历
  * - wiki/today-material        #今日素材 / #明日天赋
  * - wiki/character-wiki        #刻晴图鉴 / #刻晴资料

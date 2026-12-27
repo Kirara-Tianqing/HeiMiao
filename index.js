@@ -149,12 +149,6 @@ loadFeature('./src/abyss-team-theme.js', 'installAbyssTeamTheme', {
   findMiaoRoot,
 }, '深渊配队主题')
 
-// WIKI 扩展主题（日历 / 今日素材 / 角色图鉴 / 角色材料 / 角色天赋，独立开关）
-loadFeature('./src/wiki-extra-themes.js', 'installWikiExtraThemes', {
-  isEnabled: (key) => isOn(key),
-  findMiaoRoot,
-}, 'WIKI 扩展主题')
-
 // @ 对象抽卡统计（仅在 @ 他人时切换查询目标，调用结束立即还原）
 loadFeature('./src/gacha-target.js', 'installGachaTarget', {
   isEnabled: () => isOn('gachaTarget'),
