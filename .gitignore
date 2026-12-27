@@ -1,5 +1,7 @@
 # 运行时数据：模板备份等，不提交
-data/
+data/*
+!data/headers/
+data/headers/*.tmp
 temp/
 
 # 依赖与系统文件

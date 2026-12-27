@@ -78,12 +78,36 @@
 | `#幻想` / `#幻想真境剧诗` / `#上期幻想` | 返回的幻想真境剧诗战报使用黑夜主题（需 miao 对应开关与 Cookie） |
 | `#深渊配队` | 返回的深渊配队建议使用黑夜主题（失败自动退回 miao 原模板） |
 | `#喵指令` | 面板指令速查图（所有人可用），渲染失败自动退回文字版 |
+| `#黑猫设置 头图来源` / `#头图来源` | 查看当前头图来源、本地缓存数量与可选项（仅主人） |
+| `#黑猫设置 头图来源 本地` / `#黑猫设置 头图来源 默认网站` | 切换全部黑夜主题图的头图来源（也可直接 `#头图来源 本地` / `#头图来源 默认网站`） |
+| `#黑猫设置 头图来源 自定义网站 <网址>` | 使用自定义 http(s) 图源网址（图片直链或随机图接口均可） |
 
 > `#黑猫设置` 与全部开关命令仅主人可用；`开` 也可以写 `开启 / on / 1`，`关` 也可以写 `关闭 / off / 0`。
 > 状态持久化在 `data/state.json`（已 gitignore），文件丢失时回到默认「全开」。
 > 所有主题开关只控制本插件是否接管出图，不改变 miao 原命令的开关、Cookie、数据获取与自动回复逻辑。
 
+### 头图来源
 
+所有 HeiMiao 主题图（角色面板、面板列表、抽卡、战报等）现在统一使用同一个头图来源，默认是 **插件本地**：
+
+- **插件本地**：随机读取插件内 `data/headers` 的本地头图，不发网络请求
+- **默认网站**：沿用 neko 配置的 `headimg_url`（当前为 `t.alcy.cc`）
+- **自定义网站**：填写自己的 http(s) 图片 / 随机图接口地址
+- 网站请求失败或超时，均会优先回退到本地头图
+
+切换命令（仅主人可用）：
+
+```text
+#头图来源 本地
+#头图来源 默认网站
+#头图来源 自定义网站 https://example.com/random-image
+#黑猫设置 头图来源 本地 / 默认网站 / 自定义网站
+#黑猫设置 头图来源
+```
+
+锅巴网页设置里也新增了「头图来源」页签，可选择来源并填写自定义网址；`#黑猫设置` 图片面板也会显示当前来源和本地缓存数量。
+
+插件已经附带 100 张来自 `t.alcy.cc` 的本地头图缓存，按顺序命名为 `data/headers/header-001.webp` ～ `header-100.webp`（ys、pc 各 50 张，w=960，约 6.9MB）；来源链接与 SHA-256 记录在 `data/headers/manifest.json`。需要重新缓存时可运行 `node tools/cache-headers.mjs`，脚本支持 manifest 断点续传，并按限速策略串行下载。
 
 ## 安装
 
@@ -142,7 +166,8 @@ HeiMiao/
 │   ├── abyss-team-theme.js  # 深渊配队黑夜主题
 │   ├── profile-extra-themes.js # 角色查询 / 圣遗物 / 排行 / 卡片 / 养成主题
 │   ├── gacha-target.js      # @ 对象抽卡统计
-│   ├── night-assets.js      # 黑夜主题素材：头图 / 字体 / 爪印
+│   ├── night-assets.js      # 黑夜主题素材：按来源选头图 / 字体 / 爪印
+│   ├── header-source.js     # 头图来源选项与自定义网址校验
 │   ├── miao-help.js         # #喵指令 命令（渲染失败退回文字）
 │   ├── help-data.js         # 面板指令清单（数据与渲染分离，便于离线预览）
 │   └── state.js             # 18 项开关状态（data/state.json）
@@ -159,7 +184,11 @@ HeiMiao/
 │   ├── role-summary.html    # 幻想真境剧诗黑夜战报模板
 │   ├── abyss-team.html      # 深渊配队黑夜主题模板
 │   └── miao-help.html       # #喵指令 的图片模板（HTML + 内联 CSS）
-├── data/                    # 运行时数据：state.json、模板备份（已 gitignore）
+├── tools/
+│   └── cache-headers.mjs    # 礼貌缓存头图到 data/headers
+├── data/
+│   ├── headers/             # 随仓库提供的 100 张本地头图（header-001.webp ～ header-100.webp）+ manifest.json
+│   └── ...                  # state.json、header-cache 等运行时数据（已 gitignore）
 ├── LICENSE
 └── README.md
 ```
