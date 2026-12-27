@@ -2,6 +2,10 @@
 
 {{block 'css'}}
 <link rel="stylesheet" type="text/css" href="{{_res_path}}/character/profile-detail.css"/>
+<style>{{@ fontFaces}}
+:root{--paw:url("{{@ pawUri}}")}
+.paw{display:inline-block;background:currentColor;-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat}
+</style>
 <style>{{@themeCss}}</style>
 {{/block}}
 
@@ -14,6 +18,25 @@
 
 {{block 'main'}}
 <div class="profile-cont game-{{game}}">
+  <div class="hm-top-shell">
+  <div class="hm-head">
+    <div class="hm-hero">
+      {{if backgroundDataUrl}}<img class="hm-hero-bg" src="{{backgroundDataUrl}}" alt="">{{else}}<div class="hm-hero-default"><span class="paw hm-paw-bg"></span></div>{{/if}}
+      <div class="hm-hero-shade"></div>
+      <div class="hm-topbar">
+        <div class="hm-time"><b>{{view.timeLabel}}</b></div>
+      </div>
+    </div>
+    <div class="hm-identity">
+      <div class="hm-avatar">{{if avatarDataUrl}}<img src="{{avatarDataUrl}}" alt="">{{else}}<span class="paw hm-avatar-paw"></span>{{/if}}</div>
+      <div class="hm-headline">
+        <h1 style="font-size:{{view.nameSize}}px">{{view.userName}}</h1>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="hm-body-shell">
   <div class="basic">
     <div class="main-pic" style="background-image:url({{_imgUrl(costumeSplash||imgs?.splash)}})"></div>
     <div class="detail">
@@ -120,8 +143,7 @@
   </div>
   {{/if}}
 
-  <!-- 【 武器+圣遗物列表】 -->
-  <div class="profile-detail">
+  <!-- 【 星铁 天赋+行迹 / 武器】 -->
     {{if game === 'sr'}}
     <!-- 【 星铁 天赋+行迹 】 -->
     {{if hsr_paths === '记忆'}}
@@ -229,7 +251,10 @@
         </div>
       </div>
     </div>
+    {{/if}}
+  </div>
 
+  {{if mode === "profile"}}
     <div class="artis">
       {{ if game === 'gs' }}
       <div class="artis-weapon">
@@ -285,7 +310,6 @@
       {{/each}}
     </div>
     {{/if}}
-  </div>
 
 
   <!-- 【 伤害表格 】 -->

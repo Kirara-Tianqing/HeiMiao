@@ -22,6 +22,13 @@ import {
   normalizeFeatureQuery,
 } from './features.js'
 import { getState, setState } from './state.js'
+import {
+  HEADER_SOURCE_OPTIONS,
+  normalizeHeaderSource,
+  normalizeHeaderCustomUrl,
+  headerSourceLabel,
+} from './header-source.js'
+import { countLocalHeaders } from './night-assets.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 let VERSION = '1.0.0'
@@ -55,6 +62,8 @@ function stamp () {
 /** 图片面板的数据 */
 export function statusData (state = getState()) {
   let enabledCount = 0
+  const localCount = countLocalHeaders()
+  const headerSource = state.headerSource || 'local'
   const groups = FEATURE_GROUPS.map((group) => {
     const items = group.items.map((feature) => {
       const on = isOn(state[feature.key])
@@ -81,10 +90,22 @@ export function statusData (state = getState()) {
     groups,
     totalCount: FEATURE_COUNT,
     enabledCount,
+    header: {
+      source: headerSource,
+      label: headerSourceLabel(headerSource),
+      customUrl: state.headerCustomUrl || '',
+      localCount,
+      options: HEADER_SOURCE_OPTIONS.map((item) => ({
+        label: item.label,
+        desc: item.desc,
+        on: item.value === headerSource,
+      })),
+    },
     commands: [
       { cmd: '#黑猫设置', desc: '查看全部功能开关' },
       { cmd: '#黑猫设置 <功能名> 开 / 关', desc: '切换单个功能' },
       { cmd: '#黑猫设置 全部 开 / 关', desc: '一键开启或关闭全部' },
+      { cmd: '#黑猫设置 头图来源 <来源>', desc: '插件本地 / 默认网站 / 自定义网站 + 网址' },
     ],
   }
 }
@@ -105,12 +126,40 @@ export function statusText (state = getState()) {
   }
   lines.push(
     '',
+    '▍头图来源',
+    `当前：${headerSourceLabel(state.headerSource)}${state.headerSource === 'custom' && state.headerCustomUrl ? ` · ${state.headerCustomUrl}` : ''}`,
+    `插件本地缓存：${countLocalHeaders()} 张（data/headers）`,
+    '',
+    '头图来源命令：',
+    '· #黑猫设置 头图来源',
+    '· #黑猫设置 头图来源 本地',
+    '· #黑猫设置 头图来源 默认网站',
+    '· #黑猫设置 头图来源 自定义网站 <http(s) 网址>',
+    '',
     '开关命令：',
     '· #黑猫设置 —— 查看全部开关',
     '· #黑猫设置 <功能名> 开 / 关 —— 切换单个功能',
     '· #黑猫设置 全部 开 / 关 —— 一键切换全部',
   )
   return lines.join('\n')
+}
+
+function headerSourceText (state) {
+  const options = HEADER_SOURCE_OPTIONS.map((item) => `· ${item.label}${item.value === state.headerSource ? '（当前）' : ''} — ${item.desc}`)
+  return [
+    '【HeiMiao · 头图来源】',
+    `当前：${headerSourceLabel(state.headerSource)}`,
+    `插件本地缓存：${countLocalHeaders()} 张（data/headers）`,
+    state.headerSource === 'custom' && state.headerCustomUrl ? `自定义网址：${state.headerCustomUrl}` : '',
+    '',
+    '可选来源：',
+    ...options,
+    '',
+    '切换命令：',
+    '· #黑猫设置 头图来源 本地',
+    '· #黑猫设置 头图来源 默认网站',
+    '· #黑猫设置 头图来源 自定义网站 https://example.com/random-image',
+  ].filter(Boolean).join('\n')
 }
 
 export class miaoOptimizeCommand extends plugin {
@@ -122,6 +171,7 @@ export class miaoOptimizeCommand extends plugin {
       priority: 5,
       rule: [
         { reg: /^#\s*黑猫设置(?:\s+.*)?$/i, fnc: 'settings', permission: 'master' },
+        { reg: /^#\s*头图来源(?:\s+.*)?$/i, fnc: 'headerSourceCommand', permission: 'master' },
         { reg: new RegExp(`^#\\s*面板自动切换\\s*${SWITCH_RE}$`, 'i'), fnc: 'panel', permission: 'master' },
         { reg: new RegExp(`^#\\s*练度统计主题\\s*${SWITCH_RE}$`, 'i'), fnc: 'theme', permission: 'master' },
       ],
@@ -168,6 +218,9 @@ export class miaoOptimizeCommand extends plugin {
     const arg = String(this.e?.msg || '').replace(/^#\s*黑猫设置\s*/i, '').trim()
     if (!arg || VIEW_WORDS.test(arg)) return this.status()
 
+    const headerArg = arg.match(/^头图来源(?:\s+([\s\S]*))?$/i)
+    if (headerArg) return this.setHeaderSource((headerArg[1] || '').trim())
+
     const match = arg.match(TOGGLE_RE)
     if (!match) {
       const feature = findFeature(arg)
@@ -210,5 +263,39 @@ export class miaoOptimizeCommand extends plugin {
     const desired = parseSwitch(arg)
     if (desired === null) return this.reply('用法：#练度统计主题 开 / 关')
     return this.toggleOne(findFeature('statTheme'), desired)
+  }
+
+  async headerSourceCommand () {
+    const arg = String(this.e?.msg || '').replace(/^#\s*头图来源\s*/i, '').trim()
+    return this.setHeaderSource(arg)
+  }
+
+  async setHeaderSource (arg) {
+    const state = getState()
+    if (!arg) return this.reply(headerSourceText(state))
+
+    const match = arg.match(/^(\S+)(?:\s+([\s\S]+))?$/)
+    const mode = normalizeHeaderSource(match?.[1] || '')
+    if (!mode) {
+      return this.reply('头图来源只能是：本地 / 默认网站 / 自定义网站\n例如：#黑猫设置 头图来源 本地')
+    }
+
+    if (mode === 'custom') {
+      let url = state.headerCustomUrl || ''
+      const raw = (match[2] || '').trim()
+      if (raw) {
+        const checked = normalizeHeaderCustomUrl(raw)
+        if (!checked.ok) return this.reply(`自定义头图网址无效：${checked.error}`)
+        url = checked.url
+      }
+      if (!url) {
+        return this.reply('请同时填写自定义头图网址，例如：\n#黑猫设置 头图来源 自定义网站 https://example.com/random-image')
+      }
+      if (!await this.save({ headerSource: 'custom', headerCustomUrl: url })) return
+      return this.reply(`【HeiMiao】头图来源已切换为「自定义网站」\n网址：${url}\n即时生效`)
+    }
+
+    if (!await this.save({ headerSource: mode })) return
+    return this.reply(`【HeiMiao】头图来源已切换为「${headerSourceLabel(mode)}」（即时生效）`)
   }
 }

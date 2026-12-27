@@ -7,9 +7,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getState } from './state.js'
 
 const PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const HEADER_CACHE_DIR = path.join(PLUGIN_ROOT, 'data', 'header-cache')
+export const HEADER_LOCAL_DIR = path.join(PLUGIN_ROOT, 'data', 'headers')
+const HEADER_EXT_RE = /\.(webp|jpe?g|png|gif|avif)$/i
 const HEADER_FETCH_TIMEOUT_MS = 6000
 
 const PAW_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="currentColor"><ellipse cx="32" cy="43" rx="14" ry="11"/><ellipse cx="11" cy="27" rx="6.5" ry="8.5" transform="rotate(-26 11 27)"/><ellipse cx="23" cy="15" rx="6.8" ry="9" transform="rotate(-10 23 15)"/><ellipse cx="41" cy="15" rx="6.8" ry="9" transform="rotate(10 41 15)"/><ellipse cx="53" cy="27" rx="6.5" ry="8.5" transform="rotate(26 53 27)"/></g></svg>`
@@ -26,8 +29,10 @@ function fileToDataUri (file, fallbackMime = 'application/octet-stream') {
       : ext === '.otf' ? 'font/otf'
         : ext === '.png' ? 'image/png'
           : ext === '.webp' ? 'image/webp'
-            : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg'
-              : fallbackMime
+            : ext === '.gif' ? 'image/gif'
+              : ext === '.avif' ? 'image/avif'
+                : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg'
+                  : fallbackMime
     return `data:${mime};base64,${buf.toString('base64')}`
   } catch {
     return null
@@ -73,9 +78,48 @@ function saveHeaderCache (dir, buf, mime, url) {
   } catch {}
 }
 
-/** 头图获取：6 秒超时/失败 → 本插件 data/header-cache 里的最近成功缓存 */
+/** 列出 data/headers 里的本地头图文件名（排序后返回，过滤掉 manifest 等非图片文件） */
+function listLocalHeaderFiles (dir = HEADER_LOCAL_DIR) {
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true })
+      .filter((d) => d.isFile() && HEADER_EXT_RE.test(d.name))
+      .map((d) => d.name)
+      .sort((a, b) => a.localeCompare(b))
+  } catch {
+    return []
+  }
+}
+
+export function countLocalHeaders (dir = HEADER_LOCAL_DIR) {
+  return listLocalHeaderFiles(dir).length
+}
+
+let lastLocalHeader = ''
+
+/** 从 data/headers 随机取一张本地头图（尽量不与上一次重复）；目录为空 / 读取失败返回 null */
+export function pickLocalHeader (dir = HEADER_LOCAL_DIR) {
+  const files = listLocalHeaderFiles(dir)
+  if (!files.length) return null
+  let start = Math.floor(Math.random() * files.length)
+  if (files.length > 1 && files[start] === lastLocalHeader) start = (start + 1) % files.length
+  for (let offset = 0; offset < files.length; offset++) {
+    const name = files[(start + offset) % files.length]
+    const uri = fileToDataUri(path.join(dir, name))
+    if (uri) {
+      lastLocalHeader = name
+      return uri
+    }
+  }
+  return null
+}
+
+/**
+ * 头图获取：6 秒超时/失败 → 优先回退到本插件 data/headers 里的本地头图
+ * → 再回退到 data/header-cache 里的最近一次成功缓存。
+ */
 export async function fetchHeaderImageWithCache (url, opts = {}) {
   const cacheDir = opts.cacheDir || HEADER_CACHE_DIR
+  const localDir = opts.localDir || HEADER_LOCAL_DIR
   const timeoutMs = Number(opts.timeoutMs) || HEADER_FETCH_TIMEOUT_MS
   try {
     const res = await fetch(url, {
@@ -91,9 +135,14 @@ export async function fetchHeaderImageWithCache (url, opts = {}) {
     saveHeaderCache(cacheDir, buf, mime, url)
     return `data:${mime};base64,${buf.toString('base64')}`
   } catch {
+    const local = pickLocalHeader(localDir)
+    if (local) {
+      try { globalThis.logger?.warn?.('[HeiMiao] 头图获取超时/失败，改用插件本地头图') } catch {}
+      return local
+    }
     const cached = readHeaderCache(cacheDir)
     if (cached) {
-      try { globalThis.logger?.warn?.('[面板列表主题] 头图获取超时/失败，使用本地缓存') } catch {}
+      try { globalThis.logger?.warn?.('[HeiMiao] 头图获取超时/失败，使用本地缓存') } catch {}
       return cached
     }
     return null
@@ -159,12 +208,31 @@ export function loadNightFontFaces () {
   return fontsPromise
 }
 
-/** 返回 { backgroundDataUrl, avatarDataUrl, fontFaces, pawUri }；任何素材失败都是 null */
-export async function prepareNightAssets ({ avatar = '', headerCacheDir = HEADER_CACHE_DIR } = {}) {
-  const headerSource = String(readNightHeadImageUrl() || '').trim()
-  const headerPromise = /^https?:\/\//i.test(headerSource)
-    ? fetchHeaderImageWithCache(headerSource, { cacheDir: headerCacheDir, timeoutMs: HEADER_FETCH_TIMEOUT_MS })
-    : loadImageData(headerSource, 10000)
+/**
+ * 返回 { backgroundDataUrl, avatarDataUrl, fontFaces, pawUri }；任何素材失败都是 null。
+ *
+ * 头图按 state.headerSource 选择：
+ *   - local（默认）：直接随机读 data/headers；没有本地文件时才回落到默认网站
+ *   - default：沿用 #状态 配置的 headimg_url（默认 t.alcy.cc），失败后回退本地
+ *   - custom：使用 state.headerCustomUrl，失败后回退本地
+ */
+export async function prepareNightAssets ({ avatar = '', headerCacheDir = HEADER_CACHE_DIR, headerLocalDir = HEADER_LOCAL_DIR } = {}) {
+  const state = getState()
+  const source = state.headerSource || 'local'
+  const defaultUrl = String(readNightHeadImageUrl() || '').trim()
+  const customUrl = String(state.headerCustomUrl || '').trim()
+  const fromDefault = () => /^https?:\/\//i.test(defaultUrl)
+    ? fetchHeaderImageWithCache(defaultUrl, { cacheDir: headerCacheDir, localDir: headerLocalDir, timeoutMs: HEADER_FETCH_TIMEOUT_MS })
+    : loadImageData(defaultUrl, 10000)
+  let headerPromise
+  if (source === 'local') {
+    const local = pickLocalHeader(headerLocalDir)
+    headerPromise = local ? Promise.resolve(local) : fromDefault()
+  } else if (source === 'custom' && customUrl) {
+    headerPromise = fetchHeaderImageWithCache(customUrl, { cacheDir: headerCacheDir, localDir: headerLocalDir, timeoutMs: HEADER_FETCH_TIMEOUT_MS })
+  } else {
+    headerPromise = fromDefault()
+  }
   const [backgroundDataUrl, avatarDataUrl, fontFaces] = await Promise.all([
     headerPromise,
     loadImageData(avatar, 5000),

@@ -47,7 +47,7 @@ export const FEATURE_GROUPS = [
       {
         key: 'panelTheme',
         label: '角色面板 · 深空',
-        desc: '单人角色面板的深色卡片主题',
+        desc: '单人角色面板的深色卡片主题，顶部显示 QQ 头像与昵称',
         aliases: ['深空', '深空主题', '角色面板', '角色面板主题'],
       },
       {

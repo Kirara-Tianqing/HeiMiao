@@ -4,12 +4,16 @@
  * 做法与 stat-theme 一致：包一层 miao 的 Common.render，命中角色面板时改用本插件的
  * 模板副本（内容与 miao 完全一致，只在 CSS 块后追加主题样式），数据原样透传。
  * 因此字段、循环、判断与 miao 原版逐一对应，只是视觉换成「深空」主题。
+ * 顶部额外加一块 QQ 身份区（圆角方形头像 + QQ 昵称 + 游戏 UID），
+ * 样式与 #面板（character/profile-list）的黑夜主题同源。
  *
  * 关闭 / 渲染失败 / 模板被删时自动退回 miao 原模板。
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { prepareNightAssets, avatarUrlForQQ } from './night-assets.js'
+import { resolveQQName, fitTitleSize } from './qq-name.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const CSS_FILE = path.join(ROOT, 'resources', 'profile-detail-theme.css')
@@ -35,6 +39,29 @@ function findMiaoRoot (baseDir) {
     dir = parent
   }
   return ''
+}
+
+const pad2 = (n) => String(n).padStart(2, '0')
+
+/**
+ * 顶部 QQ 身份区数据（与 #面板 主题保持同一套字段名：qq / userName / nameSize / timeLabel）。
+ * QQ 头像与昵称由触发查询的 QQ 用户决定，与 miao 传入的面板数据无关。
+ */
+function makeHeaderView (data, e, resolvedName = '') {
+  const qq = String(e?.user_id || '').trim()
+  const senderName = String(e?.sender?.card || e?.sender?.nickname || '').trim()
+  const userName = String(resolvedName || '').trim() || senderName || qq || '旅行者'
+  const now = new Date()
+  const nowText = `${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`
+  const updateText = String(data?.data?.updateTime || data?.updateTime || '').trim()
+  return {
+    qq,
+    userName,
+    nameSize: fitTitleSize(userName, 360, 34, 24),
+    timeLabel: updateText ? `更新于 ${updateText}` : `生成于 ${nowText}`,
+    charName: String(data?.data?.name || '').trim(),
+    gameLabel: data?.game === 'sr' ? '星铁' : '原神',
+  }
 }
 
 export async function installPanelTheme ({ isEnabled = () => true, findMiaoRoot: resolver } = {}) {
@@ -80,12 +107,22 @@ export async function installPanelTheme ({ isEnabled = () => true, findMiaoRoot:
         if (plugin === 'miao-plugin' && tplPath === 'character/profile-detail' && cfg.e?.runtime?.render) {
           const themeCss = fs.readFileSync(CSS_FILE, 'utf8')
           const scale = Cfg && typeof Cfg.scale === 'function' ? Cfg.scale(cfg.scale || 1.6) : ''
+          const e = cfg.e
+          const view = makeHeaderView(data, e)
+          view.userName = (await resolveQQName(e, view.qq)) || view.userName
+          view.nameSize = fitTitleSize(view.userName, 360, 34, 24)
+          const assets = await prepareNightAssets({ avatar: avatarUrlForQQ(view.qq) })
           const ret = await cfg.e.runtime.render(
             'HeiMiao',
             'profile-detail',
             {
               ...data,
               themeCss,
+              view,
+              backgroundDataUrl: assets.backgroundDataUrl,
+              avatarDataUrl: assets.avatarDataUrl,
+              fontFaces: assets.fontFaces,
+              pawUri: assets.pawUri,
               _res_path: resPath,
               _miao_path: resPath,
               _imgUrl: imgUrl,
@@ -117,3 +154,5 @@ export async function installPanelTheme ({ isEnabled = () => true, findMiaoRoot:
     return false
   }
 }
+
+export { makeHeaderView }

@@ -223,6 +223,41 @@
     font-size: 16px;
     font-weight: 700;
   }
+  .hm-header {
+    --accent: #8ee6ff;
+    --accent-rgb: 142, 230, 255;
+  }
+  .hm-header .hm-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hm-header .hm-item-desc {
+    white-space: normal;
+  }
+  .hm-header-url {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+    padding: 7px 11px;
+    border: 1px solid rgba(255, 255, 255, .06);
+    border-radius: 10px;
+    background: rgba(8, 10, 18, .35);
+    color: #8b95ad;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .hm-header-url span {
+    flex: none;
+    color: #6f7a93;
+  }
+  .hm-header-url code {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #b7e8ff;
+    font-family: Consolas, "Courier New", monospace;
+  }
   .hm-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -408,6 +443,31 @@
       <span class="hm-summary-chip">{{if enabledCount === totalCount}}全部开启{{else}}已启用{{/if}}</span>
     </div>
   </header>
+
+  <section class="hm-group hm-header">
+    <div class="hm-group-head">
+      <div class="hm-group-title">
+        <span class="hm-group-code">HEADER</span>
+        <h2>头图来源</h2>
+        <span class="hm-group-sub">所有主题图共用 · 本地缓存 {{header.localCount}} 张</span>
+      </div>
+      <div class="hm-group-count">当前 <b>{{header.label}}</b></div>
+    </div>
+    <div class="hm-grid">
+      {{each header.options it}}
+      <article class="hm-item {{if it.on}}is-on{{else}}is-off{{/if}}">
+        <div class="hm-item-top">
+          <span class="hm-item-name">{{it.label}}</span>
+          <span class="hm-state"><i></i>{{if it.on}}使用中{{else}}可选{{/if}}</span>
+        </div>
+        <p class="hm-item-desc">{{it.desc}}</p>
+      </article>
+      {{/each}}
+    </div>
+    {{if header.customUrl}}
+    <div class="hm-header-url"><span>自定义网址</span><code>{{header.customUrl}}</code></div>
+    {{/if}}
+  </section>
 
   {{each groups group}}
   <section class="hm-group hm-{{group.id}}">

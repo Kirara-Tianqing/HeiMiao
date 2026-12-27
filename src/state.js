@@ -9,17 +9,32 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_STATE } from './features.js'
+import {
+  HEADER_SOURCE_DEFAULT,
+  isHeaderSource,
+  normalizeHeaderCustomUrl,
+} from './header-source.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const FILE = path.join(ROOT, 'data/state.json')
 
-let state = { ...DEFAULT_STATE }
+const DEFAULT_HEADER_SETTINGS = {
+  headerSource: HEADER_SOURCE_DEFAULT,
+  headerCustomUrl: '',
+}
+
+let state = { ...DEFAULT_STATE, ...DEFAULT_HEADER_SETTINGS }
 
 try {
   const saved = JSON.parse(fs.readFileSync(FILE, 'utf8'))
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
     for (const key of Object.keys(DEFAULT_STATE)) {
       if (typeof saved[key] === 'boolean') state[key] = saved[key]
+    }
+    if (isHeaderSource(saved.headerSource)) state.headerSource = saved.headerSource
+    if (typeof saved.headerCustomUrl === 'string') {
+      const checked = normalizeHeaderCustomUrl(saved.headerCustomUrl)
+      state.headerCustomUrl = checked.ok ? checked.url : ''
     }
   }
 } catch {}
@@ -49,6 +64,17 @@ export function setState (patch) {
   if (patch && typeof patch === 'object' && !Array.isArray(patch)) {
     for (const key of Object.keys(DEFAULT_STATE)) {
       if (typeof patch[key] === 'boolean') next[key] = patch[key]
+    }
+    if (isHeaderSource(patch.headerSource)) next.headerSource = patch.headerSource
+    if (typeof patch.headerCustomUrl === 'string') {
+      const raw = patch.headerCustomUrl.trim()
+      if (!raw) {
+        next.headerCustomUrl = ''
+      } else {
+        const checked = normalizeHeaderCustomUrl(raw)
+        if (!checked.ok) throw new Error(checked.error)
+        next.headerCustomUrl = checked.url
+      }
     }
   }
   // 先写盘成功再切换内存状态，避免写盘失败却让调用方误以为已保存。
