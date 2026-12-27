@@ -88,7 +88,7 @@
 ## 安装
 
 ```bash
-cd Yunzai/plugins
+cd Yunzai
 Github
 git clone https://github.com/Kirara-Tianqing/HeiMiao.git ./plugins/HeiMiao/
 
