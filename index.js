@@ -1,17 +1,9 @@
 /**
- * miao-plugin 外部增强（入口）
+ * HeiMiao · miao-plugin 外部增强（入口）
  *
- * 两个功能：
- *   1. 面板服务失败自动切换接口：MiniGG / Mihomo 等失败时，自动改用米游社接口重试；
- *   2. 练度统计深色护眼主题：接管 miao 的 character/profile-stat 模板。
- *
- * 为什么单独做成插件：miao-plugin 更新（git pull / 重装）会覆盖自身文件，
- * 这些补丁放在独立插件里，更新 miao 不会丢；miao 内部结构变化时这里会降级并打日志。
- *
- * 两个功能都有命令开关（主人）：#面板自动切换 开/关、#练度统计主题 开/关，
- * 状态即时生效并持久化在 data/state.json。
- * 另有「深空」角色面板主题和 neko 面板列表主题（接管 character/profile-detail / profile-list）。
- * 
+ * 所有增强都在运行时挂钩，不修改 miao-plugin 的任何文件。
+ * 每项功能都有独立开关，可在 #黑猫设置 或锅巴网页设置中即时切换；
+ * 状态持久化在 data/state.json，关闭或渲染失败时自动恢复 miao 原行为。
  *
  * 注意：本插件对 miao-plugin 的引用一律走「运行时动态定位」，
  * 不写死相对层级，因此本插件放在 plugins/ 或 plugins-self/ 等任意目录都能正常工作。
@@ -62,6 +54,13 @@ async function loadServ() {
   }
 }
 
+/** 统一装载错误日志，任何单个模块失败都不影响其他功能。 */
+function loadFeature(file, installer, options, label) {
+  import(file)
+    .then((mod) => mod[installer](options))
+    .catch((err) => log('error', `[HeiMiao] 装载 ${label} 失败：${err?.message || err}`))
+}
+
 const Serv = await loadServ()
 
 export function install () {
@@ -85,59 +84,82 @@ export function install () {
 install()
 
 // 接管 miao 练度统计模板（深色护眼主题）
-import('./src/stat-theme.js')
-  .then(({ installStatTheme }) => installStatTheme({ isEnabled: () => isOn('statTheme'), findMiaoRoot }))
-  .catch(() => {})
+loadFeature('./src/stat-theme.js', 'installStatTheme', {
+  isEnabled: () => isOn('statTheme'),
+  findMiaoRoot,
+}, '练度统计主题')
 
 // 角色面板「深空」主题（接管 miao character/profile-detail 的样式）
-import('./src/panel-theme.js')
-  .then(({ installPanelTheme }) => installPanelTheme({ findMiaoRoot }))
-  .catch(() => {})
+loadFeature('./src/panel-theme.js', 'installPanelTheme', {
+  isEnabled: () => isOn('panelTheme'),
+  findMiaoRoot,
+}, '角色面板主题')
 
-// 面板列表 neko 主题（接管 #更新面板 返回的 character/profile-list 图）
-import('./src/profile-list-theme.js')
-  .then(({ installProfileListTheme }) => installProfileListTheme({ findMiaoRoot }))
-  .catch(() => {})
+// 面板列表黑夜主题（接管 #更新面板 返回的 character/profile-list 图）
+loadFeature('./src/profile-list-theme.js', 'installProfileListTheme', {
+  isEnabled: () => isOn('profileListTheme'),
+  findMiaoRoot,
+}, '面板列表主题')
 
-// 抽卡记录 neko 柱形图主题（接管 #抽卡记录 / #角色记录 等 gacha/gacha-detail 图）
-import('./src/gacha-detail-theme.js')
-  .then(({ installGachaDetailTheme }) => installGachaDetailTheme({ findMiaoRoot }))
-  .catch(() => {})
+// 抽卡记录黑夜主题（接管 #抽卡记录 / #角色记录 等 gacha/gacha-detail 图）
+loadFeature('./src/gacha-detail-theme.js', 'installGachaDetailTheme', {
+  isEnabled: () => isOn('gachaDetailTheme'),
+  findMiaoRoot,
+}, '抽卡记录主题')
 
-// 抽卡统计 neko 主题（接管 #角色统计 / #武器统计 / #全部统计 等 gacha/gacha-stat 图）
-import('./src/gacha-stat-theme.js')
-  .then(({ installGachaStatTheme }) => installGachaStatTheme({ findMiaoRoot }))
-  .catch(() => {})
+// 抽卡统计黑夜主题（接管 #角色统计 / #武器统计 / #全部统计 等 gacha/gacha-stat 图）
+loadFeature('./src/gacha-stat-theme.js', 'installGachaStatTheme', {
+  isEnabled: () => isOn('gachaStatTheme'),
+  findMiaoRoot,
+}, '抽卡统计主题')
 
-// 卡池信息 neko 主题（接管 #版本卡池 / #角色名卡池 等 gacha/gacha-info 图）
-import('./src/gacha-info-theme.js')
-  .then(({ installGachaInfoTheme }) => installGachaInfoTheme({ findMiaoRoot }))
-  .catch(() => {})
+// 卡池信息黑夜主题（接管 #版本卡池 / #角色名卡池 等 gacha/gacha-info 图）
+loadFeature('./src/gacha-info-theme.js', 'installGachaInfoTheme', {
+  isEnabled: () => isOn('gachaInfoTheme'),
+  findMiaoRoot,
+}, '卡池信息主题')
 
-// 角色面板扩展主题（角色查询/筛选/帮助、圣遗物评分/列表、群排行、角色卡片、养成计算）
-import('./src/profile-extra-themes.js')
-  .then(({ installProfileExtraThemes }) => installProfileExtraThemes({ findMiaoRoot }))
-  .catch(() => {})
+// 角色面板扩展主题（按子功能独立开关）
+loadFeature('./src/profile-extra-themes.js', 'installProfileExtraThemes', {
+  isEnabled: (key) => isOn(key),
+  findMiaoRoot,
+}, '角色扩展主题')
 
-// 幽境危战 neko 战报主题（接管 #幽境危战 返回的 stat/hard-summary 图）
-import('./src/hard-summary-theme.js')
-  .then(({ installHardSummaryTheme }) => installHardSummaryTheme({ findMiaoRoot }))
-  .catch(() => {})
+// 幽境危战黑夜战报主题（接管 #幽境危战 返回的 stat/hard-summary 图）
+loadFeature('./src/hard-summary-theme.js', 'installHardSummaryTheme', {
+  isEnabled: () => isOn('hardSummaryTheme'),
+  findMiaoRoot,
+}, '幽境危战主题')
 
-// 深渊 neko 战报主题（接管 #深渊 / #上传深渊 返回的 stat/abyss-summary 图）
-import('./src/abyss-summary-theme.js')
-  .then(({ installAbyssSummaryTheme }) => installAbyssSummaryTheme({ findMiaoRoot }))
-  .catch(() => {})
+// 深渊黑夜战报主题（接管 #深渊 / #上传深渊 返回的 stat/abyss-summary 图）
+loadFeature('./src/abyss-summary-theme.js', 'installAbyssSummaryTheme', {
+  isEnabled: () => isOn('abyssSummaryTheme'),
+  findMiaoRoot,
+}, '深渊战报主题')
 
-// 幻想真境剧诗 neko 战报主题（接管 #幻想 / #幻想真境剧诗 返回的 stat/role-summary 图）
-import('./src/role-summary-theme.js')
-  .then(({ installRoleSummaryTheme }) => installRoleSummaryTheme({ findMiaoRoot }))
-  .catch(() => {})
+// 幻想真境剧诗黑夜战报主题（接管 #幻想 / #幻想真境剧诗 返回的 stat/role-summary 图）
+loadFeature('./src/role-summary-theme.js', 'installRoleSummaryTheme', {
+  isEnabled: () => isOn('roleSummaryTheme'),
+  findMiaoRoot,
+}, '幻想真境剧诗主题')
 
-// 深渊配队 neko 主题（接管 #深渊配队 返回的 stat/abyss-team 图）
-import('./src/abyss-team-theme.js')
-  .then(({ installAbyssTeamTheme }) => installAbyssTeamTheme({ findMiaoRoot }))
-  .catch(() => {})
+// 深渊配队黑夜主题（接管 #深渊配队 返回的 stat/abyss-team 图）
+loadFeature('./src/abyss-team-theme.js', 'installAbyssTeamTheme', {
+  isEnabled: () => isOn('abyssTeamTheme'),
+  findMiaoRoot,
+}, '深渊配队主题')
 
-// 开关命令（#op设置 / #面板自动切换 / #练度统计主题）
+// WIKI 扩展主题（日历 / 今日素材 / 角色图鉴 / 角色材料 / 角色天赋，独立开关）
+loadFeature('./src/wiki-extra-themes.js', 'installWikiExtraThemes', {
+  isEnabled: (key) => isOn(key),
+  findMiaoRoot,
+}, 'WIKI 扩展主题')
+
+// @ 对象抽卡统计（仅在 @ 他人时切换查询目标，调用结束立即还原）
+loadFeature('./src/gacha-target.js', 'installGachaTarget', {
+  isEnabled: () => isOn('gachaTarget'),
+  findMiaoRoot,
+}, '@ 对象抽卡统计')
+
+// 黑猫设置与喵指令命令
 export const apps = { miaoOptimizeCommand, miaoHelpCommand }

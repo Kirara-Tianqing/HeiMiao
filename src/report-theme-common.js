@@ -1,13 +1,13 @@
 /**
  * 深渊 / 剧诗 / 深渊配队 等战报类主题的公共接管器。
  *
- * 不改 miao 任何文件：按模板路径包裹 Common.render，命中后交给本插件自己的 neko 模板。
+ * 不改 miao 任何文件：按模板路径包裹 Common.render，命中后交给本插件自己的黑夜主题模板。
  * 统一使用 600 CSS px 版心、1040px 输出宽度，和 #更新面板 / #幽境危战 主题保持同宽。
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { prepareNekoAssets } from './neko-assets.js'
+import { prepareNightAssets } from './night-assets.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const COMMON_CSS_FILE = path.join(ROOT, 'resources', 'battle-common.css')
@@ -62,9 +62,10 @@ function resolveRenderScale () {
  * @param {string} opts.templateName 本插件模板名，如 abyss-summary
  * @param {string} opts.logTag      日志前缀，如 深渊战报主题
  * @param {Function} opts.buildView 将 miao 数据转成 view（可读 e）
+ * @param {Function} [opts.isEnabled] 当前主题是否启用，关闭时直接走 miao 原逻辑
  * @param {Function} [opts.findMiaoRoot]
  */
-export async function installReportTheme ({ flag, tplPath, templateName, logTag, buildView, findMiaoRoot: resolver } = {}) {
+export async function installReportTheme ({ flag, tplPath, templateName, logTag, buildView, findMiaoRoot: resolver, isEnabled = () => true } = {}) {
   try {
     const tplFile = path.join(ROOT, 'resources', `${templateName}.html`)
     if (!fs.existsSync(tplFile)) {
@@ -104,6 +105,7 @@ export async function installReportTheme ({ flag, tplPath, templateName, logTag,
     const original = Common.render
 
     Common.render = async function (arg1, arg2, arg3, arg4) {
+      if (!isEnabled()) return original.apply(this, arguments)
       try {
         const is4 = arguments.length === 4 && typeof arg2 === 'string'
         const plugin = is4 ? String(arg1) : 'miao-plugin'
@@ -114,7 +116,7 @@ export async function installReportTheme ({ flag, tplPath, templateName, logTag,
           const view = buildView(data || {}, cfg.e)
           view.yunzaiVersion = yunzaiVersion
           view.miaoVersion = miaoVersion
-          const assets = await prepareNekoAssets()
+          const assets = await prepareNightAssets()
           const scaleValue = resolveRenderScale(cfg.scale)
           const scale = Cfg && typeof Cfg.scale === 'function'
             ? Cfg.scale(scaleValue)
@@ -152,7 +154,7 @@ export async function installReportTheme ({ flag, tplPath, templateName, logTag,
     }
 
     Common[flag] = true
-    log('info', `[${logTag}] 已接管 miao ${tplPath}（neko 战报主题）`)
+    log('info', `[${logTag}] 已接管 miao ${tplPath}（黑夜战报主题）`)
     return true
   } catch (err) {
     log('error', `[${logTag}] 装载失败：${err?.message || err}`)

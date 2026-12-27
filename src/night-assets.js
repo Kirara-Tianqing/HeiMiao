@@ -1,5 +1,5 @@
 /**
- * neko 主题共用素材：背景头图、QQ 头像、字体与爪印
+ *黑夜主题共用素材：背景头图、QQ 头像、字体与爪印
  *
  * 数据源与 #状态（neko-status-plugin）保持一致：headimg_url 取它的配置，
  * 字体也复用其已安装的字体文件；任一项加载失败都只缺省该素材，不影响渲染。
@@ -81,7 +81,7 @@ export async function fetchHeaderImageWithCache (url, opts = {}) {
     const res = await fetch(url, {
       redirect: 'follow',
       signal: AbortSignal.timeout(timeoutMs),
-      headers: { 'user-agent': 'Mozilla/5.0 (Yunzai HeiMiao neko theme)' },
+      headers: { 'user-agent': 'Mozilla/5.0 (Yunzai HeiMiao night theme)' },
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const buf = Buffer.from(await res.arrayBuffer())
@@ -105,7 +105,7 @@ async function fetchDataUri (url, timeoutMs = 8000) {
     const res = await fetch(url, {
       redirect: 'follow',
       signal: AbortSignal.timeout(timeoutMs),
-      headers: { 'user-agent': 'Mozilla/5.0 (Yunzai HeiMiao neko theme)' },
+      headers: { 'user-agent': 'Mozilla/5.0 (Yunzai HeiMiao night theme)' },
     })
     if (!res.ok) return null
     const buf = Buffer.from(await res.arrayBuffer())
@@ -128,7 +128,7 @@ async function loadImageData (source, timeoutMs = 8000) {
   return fileToDataUri(path.resolve(process.cwd(), file)) || null
 }
 
-function readNekoHeadImageUrl () {
+function readNightHeadImageUrl () {
   try {
     const file = path.join(process.cwd(), 'plugins/neko-status-plugin/config/config/config.yaml')
     const text = fs.readFileSync(file, 'utf8')
@@ -139,7 +139,7 @@ function readNekoHeadImageUrl () {
 }
 
 /** 懒加载 #状态 正在用的同款字体（Gugi / HachiMaruPop / Hinted） */
-export function loadNekoFontFaces () {
+export function loadNightFontFaces () {
   if (!fontsPromise) {
     fontsPromise = (async () => {
       const base = path.join(process.cwd(), 'plugins/neko-status-plugin/resources/template/default/assets/font')
@@ -160,15 +160,15 @@ export function loadNekoFontFaces () {
 }
 
 /** 返回 { backgroundDataUrl, avatarDataUrl, fontFaces, pawUri }；任何素材失败都是 null */
-export async function prepareNekoAssets ({ avatar = '', headerCacheDir = HEADER_CACHE_DIR } = {}) {
-  const headerSource = String(readNekoHeadImageUrl() || '').trim()
+export async function prepareNightAssets ({ avatar = '', headerCacheDir = HEADER_CACHE_DIR } = {}) {
+  const headerSource = String(readNightHeadImageUrl() || '').trim()
   const headerPromise = /^https?:\/\//i.test(headerSource)
     ? fetchHeaderImageWithCache(headerSource, { cacheDir: headerCacheDir, timeoutMs: HEADER_FETCH_TIMEOUT_MS })
     : loadImageData(headerSource, 10000)
   const [backgroundDataUrl, avatarDataUrl, fontFaces] = await Promise.all([
     headerPromise,
     loadImageData(avatar, 5000),
-    loadNekoFontFaces(),
+    loadNightFontFaces(),
   ])
   return { backgroundDataUrl, avatarDataUrl, fontFaces, pawUri: PAW_URI }
 }

@@ -1,17 +1,17 @@
-/* WIKI 扩展主题：不改原版模板结构与排布，只覆盖深夜 neko 配色。 */
+/* WIKI 扩展主题：不改原版模板结构与排布，只覆盖黑夜主题配色。 */
 
-body.neko-wiki { background:#0e111a !important; color:#e5e1ef !important; }
-body.neko-wiki .container { background-color:#0e111a !important; color:#e5e1ef !important; }
-body.neko-wiki .copyright { color:#817a95 !important; text-shadow:none !important; font-size:12px !important; }
-body.neko-wiki .copyright .version { color:#7ac7ff; }
-body.neko-wiki .cont,
-body.neko-wiki .cont-bg {
+body.night-wiki { background:#0e111a !important; color:#e5e1ef !important; }
+body.night-wiki .container { background-color:#0e111a !important; color:#e5e1ef !important; }
+body.night-wiki .copyright { color:#817a95 !important; text-shadow:none !important; font-size:12px !important; }
+body.night-wiki .copyright .version { color:#7ac7ff; }
+body.night-wiki .cont,
+body.night-wiki .cont-bg {
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.03)) !important;
   box-shadow:0 0 0 1px rgba(148,132,162,.22) inset,0 8px 22px rgba(0,0,0,.18) !important;
   color:#e5e1ef !important;
 }
-body.neko-wiki .cont .cont-title { color:#7ac7ff !important; background:rgba(8,12,22,.52) !important; }
-body.neko-wiki .cont .cont-title span { color:#978fa9 !important; }
+body.night-wiki .cont .cont-title { color:#7ac7ff !important; background:rgba(8,12,22,.52) !important; }
+body.night-wiki .cont .cont-title span { color:#978fa9 !important; }
 
 /* ===== calendar ===== */
 body.wiki-calendar { background:#09101c !important; }

@@ -1,5 +1,5 @@
 /**
- * 深渊配队 neko 主题：接管 miao 的 stat/abyss-team（#深渊配队 返回图）。
+ * 深渊配队黑夜主题：接管 miao 的 stat/abyss-team（#深渊配队 返回图）。
  * 数据沿用 miao 的 teams / avatars；上下半阵容、持有状态与记录次数全部保留。
  */
 import { installReportTheme } from './report-theme-common.js'
@@ -74,7 +74,7 @@ export function makeAbyssTeamView (data = {}, e) {
   }
 }
 
-export async function installAbyssTeamTheme ({ findMiaoRoot } = {}) {
+export async function installAbyssTeamTheme ({ findMiaoRoot, isEnabled } = {}) {
   return installReportTheme({
     flag: FLAG,
     tplPath: 'stat/abyss-team',
@@ -82,5 +82,6 @@ export async function installAbyssTeamTheme ({ findMiaoRoot } = {}) {
     logTag: '深渊配队主题',
     buildView: makeAbyssTeamView,
     findMiaoRoot,
+    isEnabled,
   })
 }

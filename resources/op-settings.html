@@ -4,185 +4,447 @@
 <style>
   html,
   body {
-    background: #0f1117 !important;
-    color: #e6e9f0;
+    width: 900px;
+    margin: 0;
+    background: #090b12 !important;
+    color: #e9edf7;
   }
   .container {
-    background: #0f1117;
-    color: #e6e9f0;
+    width: 900px;
+    overflow: hidden;
+    background: #090b12;
+    color: #e9edf7;
   }
   .copyright {
-    color: #5d6478;
-    text-shadow: none;
+    display: none;
   }
-  .op-wrap {
-    padding: 18px 20px 16px;
+  .hm-wrap {
+    padding: 26px 28px 22px;
+    background:
+      radial-gradient(circle at 92% -4%, rgba(243, 201, 105, .13), transparent 30%),
+      radial-gradient(circle at 0% 22%, rgba(144, 112, 255, .15), transparent 28%),
+      #090b12;
+    font-family: "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
   }
-  .op-hd {
+  .hm-hero {
+    position: relative;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #232936;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
+    gap: 24px;
+    padding: 24px 26px;
+    border: 1px solid rgba(243, 201, 105, .23);
+    border-radius: 24px;
+    background:
+      linear-gradient(120deg, rgba(243, 201, 105, .10), rgba(143, 112, 255, .09) 58%, rgba(20, 24, 39, .5)),
+      rgba(16, 19, 31, .92);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .28);
   }
-  .op-hd .t {
-    font-size: 23px;
+  .hm-hero::after {
+    content: "";
+    position: absolute;
+    right: 190px;
+    top: 22px;
+    width: 110px;
+    height: 110px;
+    border: 1px solid rgba(243, 201, 105, .12);
+    border-radius: 50%;
+    box-shadow: 0 0 0 18px rgba(243, 201, 105, .035), 0 0 0 38px rgba(243, 201, 105, .018);
+    pointer-events: none;
+  }
+  .hm-brand {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+  }
+  .hm-logo {
+    width: 68px;
+    height: 68px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f4d278;
+    border: 1px solid rgba(243, 201, 105, .46);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(243, 201, 105, .14), rgba(143, 112, 255, .12));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .11), 0 8px 26px rgba(3, 5, 11, .45);
+  }
+  .hm-logo svg {
+    width: 42px;
+    height: 42px;
+    display: block;
+  }
+  .hm-eyebrow {
+    margin-bottom: 5px;
+    color: #f3c969;
+    font-size: 10px;
     font-weight: 700;
-    color: #e9edf5;
-    letter-spacing: .5px;
+    letter-spacing: 2.6px;
   }
-  .op-hd .t i {
-    font-style: normal;
-    color: #38bdf8;
+  .hm-title {
+    margin: 0;
+    color: #f8f5ee;
+    font-size: 31px;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: 1.2px;
   }
-  .op-hd .s {
+  .hm-tagline {
+    margin: 6px 0 0;
+    color: #99a2bb;
     font-size: 12px;
-    color: #7d879b;
-    padding-bottom: 3px;
+    letter-spacing: .7px;
   }
-  .op-grid {
+  .hm-summary {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 158px;
+    padding: 13px 17px 12px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, .09);
+    background: rgba(8, 10, 18, .58);
+    text-align: right;
+  }
+  .hm-summary-label {
+    display: block;
+    color: #858fa9;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.7px;
+  }
+  .hm-summary-num {
+    margin-top: 1px;
+    color: #6e7891;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .hm-summary-num b {
+    color: #f4d278;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.7px;
+  }
+  .hm-summary.all-on .hm-summary-num b {
+    color: #70edc5;
+  }
+  .hm-summary-chip {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 3px 10px;
+    border: 1px solid rgba(112, 237, 197, .28);
+    border-radius: 999px;
+    background: rgba(112, 237, 197, .09);
+    color: #8ef5d5;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .4px;
+  }
+  .hm-summary:not(.all-on) .hm-summary-chip {
+    border-color: rgba(243, 201, 105, .26);
+    background: rgba(243, 201, 105, .08);
+    color: #f3d590;
+  }
+  .hm-group {
+    --accent: #f3c969;
+    --accent-rgb: 243, 201, 105;
+    margin-top: 15px;
+    padding: 16px 17px 17px;
+    border: 1px solid rgba(255, 255, 255, .065);
+    border-radius: 20px;
+    background: rgba(15, 18, 29, .84);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025);
+  }
+  .hm-role { --accent: #b9a2ff; --accent-rgb: 185, 162, 255; }
+  .hm-gacha { --accent: #ffb4d0; --accent-rgb: 255, 180, 208; }
+  .hm-battle { --accent: #ffad7b; --accent-rgb: 255, 173, 123; }
+  .hm-wiki { --accent: #73d9ff; --accent-rgb: 115, 217, 255; }
+  .hm-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 11px;
+  }
+  .hm-group-title {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 9px;
+  }
+  .hm-group-code {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 49px;
+    height: 21px;
+    padding: 0 8px;
+    border: 1px solid rgba(var(--accent-rgb), .32);
+    border-radius: 6px;
+    background: rgba(var(--accent-rgb), .10);
+    color: var(--accent);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .hm-group-title h2 {
+    margin: 0;
+    color: #f0f2fa;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .hm-group-sub {
+    margin-left: 2px;
+    color: #77819b;
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hm-group-count {
+    flex: none;
+    color: #6e7891;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .3px;
+  }
+  .hm-group-count b {
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .hm-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 8px;
   }
-  .op-card {
-    background: #151924;
-    border: 1px solid #1e2431;
+  .hm-item {
+    min-height: 62px;
+    padding: 10px 12px 9px 13px;
+    border: 1px solid rgba(255, 255, 255, .055);
+    border-left: 2px solid rgba(var(--accent-rgb), .46);
     border-radius: 12px;
-    padding: 14px 16px 15px;
+    background: rgba(22, 26, 41, .72);
   }
-  .op-card .top {
+  .hm-item.is-off {
+    border-left-color: rgba(117, 127, 151, .42);
+    background: rgba(19, 22, 35, .48);
+  }
+  .hm-item-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
   }
-  .op-card .name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #dfe4ee;
+  .hm-item-name {
+    color: #e7eafa;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: .15px;
     white-space: nowrap;
   }
-  .op-card .desc {
-    margin-top: 8px;
-    font-size: 12px;
-    line-height: 1.65;
-    color: #7d879b;
-    min-height: 40px;
+  .hm-item.is-off .hm-item-name {
+    color: #979fb5;
   }
-  .st {
+  .hm-state {
+    flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    flex: none;
-    font-size: 12px;
-    line-height: 18px;
-    padding: 1px 10px;
+    gap: 5px;
+    min-width: 48px;
+    justify-content: center;
+    padding: 2px 8px;
     border-radius: 999px;
-  }
-  .st i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .st.on {
-    background: rgba(34, 197, 94, .12);
-    color: #4ade80;
-    border: 1px solid rgba(34, 197, 94, .35);
-  }
-  .st.on i {
-    background: #4ade80;
-    box-shadow: 0 0 6px rgba(74, 222, 128, .8);
-  }
-  .st.off {
-    background: rgba(148, 163, 184, .1);
-    color: #94a3b8;
-    border: 1px solid rgba(148, 163, 184, .3);
-  }
-  .st.off i {
-    background: #94a3b8;
-  }
-  .op-cmds {
-    margin-top: 14px;
-    background: #151924;
-    border: 1px solid #1e2431;
-    border-radius: 12px;
-    padding: 12px 16px 10px;
-  }
-  .op-cmds h3 {
-    font-size: 13px;
+    font-size: 10px;
     font-weight: 600;
-    color: #9aa4b8;
-    letter-spacing: 1.2px;
-    margin-bottom: 6px;
+    line-height: 16px;
   }
-  .cmd {
+  .hm-state i {
+    width: 5px;
+    height: 5px;
+    display: inline-block;
+    border-radius: 50%;
+  }
+  .hm-item.is-on .hm-state {
+    border: 1px solid rgba(112, 237, 197, .24);
+    background: rgba(112, 237, 197, .08);
+    color: #84efd0;
+  }
+  .hm-item.is-on .hm-state i {
+    background: #6feac4;
+    box-shadow: 0 0 7px rgba(112, 237, 197, .72);
+  }
+  .hm-item.is-off .hm-state {
+    border: 1px solid rgba(126, 136, 159, .20);
+    background: rgba(126, 136, 159, .07);
+    color: #7e879e;
+  }
+  .hm-item.is-off .hm-state i {
+    background: #69738b;
+  }
+  .hm-item-desc {
+    margin: 4px 0 0;
+    color: #8490a9;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hm-item.is-off .hm-item-desc {
+    color: #687289;
+  }
+  .hm-footer {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 15px;
+  }
+  .hm-commands {
+    flex: 1;
+    padding: 12px 16px 10px;
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 16px;
+    background: rgba(15, 18, 29, .84);
+  }
+  .hm-foot-title {
+    margin-bottom: 5px;
+    color: #f3c969;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+  }
+  .hm-command {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 8px 0;
-    border-bottom: 1px dashed #1e2431;
+    gap: 14px;
+    padding: 5px 0;
+    border-top: 1px dashed rgba(255, 255, 255, .065);
   }
-  .cmd:last-child {
-    border-bottom: none;
-  }
-  .cmd code {
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 12px;
-    color: #8fd7ff;
-    background: #1c2333;
-    border: 1px solid #24304a;
+  .hm-command code {
+    flex: none;
+    padding: 2px 8px;
+    border: 1px solid rgba(167, 139, 250, .26);
     border-radius: 6px;
-    padding: 2px 9px;
+    background: rgba(167, 139, 250, .08);
+    color: #c7b7ff;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    line-height: 18px;
     white-space: nowrap;
   }
-  .cmd .d {
-    font-size: 12px;
-    color: #7d879b;
+  .hm-command span {
+    color: #8490a9;
+    font-size: 11px;
     text-align: right;
   }
-  .op-ft {
-    margin-top: 12px;
+  .hm-meta {
+    flex: none;
+    width: 208px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    justify-content: center;
+    padding: 13px 16px;
+    border: 1px solid rgba(255, 255, 255, .065);
+    border-radius: 16px;
+    background: rgba(15, 18, 29, .66);
+    text-align: right;
+  }
+  .hm-version {
+    color: #efe3bb;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .8px;
+  }
+  .hm-stamp {
+    margin-top: 3px;
+    color: #6f7a93;
     font-size: 11px;
-    color: #5d6478;
+  }
+  .hm-note {
+    margin-top: 8px;
+    color: #5e6982;
+    font-size: 10px;
+    line-height: 1.55;
   }
 </style>
 {{/block}}
 
 {{block 'main'}}
-<div class="op-wrap">
-  <div class="op-hd">
-    <div class="t"><i>OP</i> 设置</div>
-    <div class="s">HeiMiao v{{version}}</div>
-  </div>
-
-  <div class="op-grid">
-    {{each switches it}}
-    <div class="op-card">
-      <div class="top">
-        <div class="name">{{it.title}}</div>
-        <span class="st {{if it.on}}on{{else}}off{{/if}}"><i></i>{{if it.on}}已开启{{else}}已关闭{{/if}}</span>
+<div class="hm-wrap">
+  <header class="hm-hero">
+    <div class="hm-brand">
+      <div class="hm-logo">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M13 27 11 12q0-2 2-1l12 7q7-3 14 0l12-7q2-1 2 1l-2 15q3 5 2 11-2 12-21 13-19-1-21-13-1-6 2-11Z" fill="currentColor"/>
+          <ellipse cx="24" cy="36" rx="3.1" ry="4.3" fill="#111527"/>
+          <ellipse cx="40" cy="36" rx="3.1" ry="4.3" fill="#111527"/>
+          <path d="M28 42q4 4 8 0" stroke="#111527" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
       </div>
-      <div class="desc">{{it.desc}}</div>
+      <div>
+        <div class="hm-eyebrow">HEIMIAO · CONTROL CENTER</div>
+        <h1 class="hm-title">黑猫设置</h1>
+        <p class="hm-tagline">每一份增强，都有自己的开关。</p>
+      </div>
     </div>
-    {{/each}}
-  </div>
+    <div class="hm-summary {{if enabledCount === totalCount}}all-on{{/if}}">
+      <span class="hm-summary-label">功能总览</span>
+      <div class="hm-summary-num"><b>{{enabledCount}}</b> / {{totalCount}}</div>
+      <span class="hm-summary-chip">{{if enabledCount === totalCount}}全部开启{{else}}已启用{{/if}}</span>
+    </div>
+  </header>
 
-  <div class="op-cmds">
-    <h3>命令</h3>
-    {{each commands it}}
-    <div class="cmd"><code>{{it.cmd}}</code><span class="d">{{it.desc}}</span></div>
-    {{/each}}
-  </div>
+  {{each groups group}}
+  <section class="hm-group hm-{{group.id}}">
+    <div class="hm-group-head">
+      <div class="hm-group-title">
+        <span class="hm-group-code">{{group.code}}</span>
+        <h2>{{group.title}}</h2>
+        <span class="hm-group-sub">{{group.subtitle}}</span>
+      </div>
+      <div class="hm-group-count"><b>{{group.enabled}}</b> / {{group.items.length}}</div>
+    </div>
+    <div class="hm-grid">
+      {{each group.items it}}
+      <article class="hm-item {{if it.on}}is-on{{else}}is-off{{/if}}">
+        <div class="hm-item-top">
+          <span class="hm-item-name">{{it.label}}</span>
+          <span class="hm-state"><i></i>{{if it.on}}开启{{else}}关闭{{/if}}</span>
+        </div>
+        <p class="hm-item-desc">{{it.desc}}</p>
+      </article>
+      {{/each}}
+    </div>
+  </section>
+  {{/each}}
 
-  <div class="op-ft">
-    <span>状态保存在 data/state.json · 改完即时生效 · 也可在锅巴网页设置中开关</span>
-    <span>生成于 {{updatedAt}}</span>
-  </div>
+  <footer class="hm-footer">
+    <div class="hm-commands">
+      <div class="hm-foot-title">CHAT COMMANDS</div>
+      {{each commands it}}
+      <div class="hm-command"><code>{{it.cmd}}</code><span>{{it.desc}}</span></div>
+      {{/each}}
+    </div>
+    <div class="hm-meta">
+      <div class="hm-version">HeiMiao v{{version}}</div>
+      <div class="hm-stamp">生成于 {{updatedAt}}</div>
+      <div class="hm-note">状态保存在 data/state.json<br>修改即时生效 · 与锅巴网页设置同步</div>
+    </div>
+  </footer>
 </div>
 {{/block}}

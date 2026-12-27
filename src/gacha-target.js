@@ -73,7 +73,7 @@ export async function runAsAtTarget (e, fn) {
   }
 }
 
-export async function installGachaTarget ({ findMiaoRoot: resolver } = {}) {
+export async function installGachaTarget ({ findMiaoRoot: resolver, isEnabled = () => true } = {}) {
   try {
     const miaoRoot = (typeof resolver === 'function' && resolver()) || findMiaoRoot(process.cwd())
     if (!miaoRoot) return false
@@ -91,6 +91,7 @@ export async function installGachaTarget ({ findMiaoRoot: resolver } = {}) {
       if (!entry || typeof entry.fn !== 'function' || entry.fn[FLAG]) continue
       const orig = entry.fn
       const wrapped = async function (e) {
+        if (!isEnabled()) return orig.call(this, e)
         const at = e?.at ? String(e.at) : ''
         const selfId = String(e?.self_id || e?.bot?.uin || globalThis.Bot?.uin || '')
         const senderId = String(e?.user_id || '')

@@ -1,15 +1,15 @@
 /**
- * 面板列表 neko 主题：接管 miao 的 character/profile-list（#更新面板 返回图）
+ * 面板列表黑夜主题：接管 miao 的 character/profile-list（#更新面板 返回图）
  *
  * 不改 miao 任何文件：包一层 miao 的 Common.render，命中 profile-list 时改用
- * 本插件自己的 neko 夜间主题模板（暗色底、粉蓝强调色、#状态 同源头图）。
+ * 本插件自己的黑夜主题模板（暗色底、粉蓝强调色、#状态 同源头图）。
  * 数据完全沿用 miao 传入的 chars/uid/rankCfg/updateTime/servName/groupRank/allowRank/msg 等。
  * 模板缺失或渲染异常时自动退回 miao 原模板。
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { prepareNekoAssets, avatarUrlForQQ } from './neko-assets.js'
+import { prepareNightAssets, avatarUrlForQQ } from './night-assets.js'
 import { resolveQQName, fitTitleSize } from './qq-name.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -77,7 +77,7 @@ function makeView (data, e, resolvedName = '') {
   }
 }
 
-export async function installProfileListTheme ({ findMiaoRoot: resolver } = {}) {
+export async function installProfileListTheme ({ findMiaoRoot: resolver, isEnabled = () => true } = {}) {
   try {
     if (!fs.existsSync(TPL_FILE)) {
       log('error', '[面板列表主题] 缺少 resources/profile-list.html，跳过')
@@ -118,6 +118,7 @@ export async function installProfileListTheme ({ findMiaoRoot: resolver } = {}) 
 
     const original = Common.render
     Common.render = async function (arg1, arg2, arg3, arg4) {
+      if (!isEnabled()) return original.apply(this, arguments)
       try {
         const is4 = arguments.length === 4 && typeof arg2 === 'string'
         const plugin = is4 ? String(arg1) : 'miao-plugin'
@@ -129,7 +130,7 @@ export async function installProfileListTheme ({ findMiaoRoot: resolver } = {}) 
           const view = makeView(data, e)
           view.userName = (await resolveQQName(e, view.qq)) || view.userName
           view.nameSize = fitTitleSize(view.userName, 360, 34, 24)
-          const assets = await prepareNekoAssets({ avatar: avatarUrlForQQ(view.qq) })
+          const assets = await prepareNightAssets({ avatar: avatarUrlForQQ(view.qq) })
           const scaleValue = resolveRenderScale(cfg.scale)
           const scale = Cfg && typeof Cfg.scale === 'function'
             ? Cfg.scale(scaleValue)
@@ -170,7 +171,7 @@ export async function installProfileListTheme ({ findMiaoRoot: resolver } = {}) 
     }
 
     Common[FLAG] = true
-    log('info', '[面板列表主题] 已接管 miao character/profile-list（neko 主题）')
+    log('info', '[面板列表主题] 已接管 miao character/profile-list（黑夜主题）')
     return true
   } catch (err) {
     log('error', `[面板列表主题] 装载失败：${err?.message || err}`)

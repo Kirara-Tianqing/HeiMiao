@@ -1,5 +1,5 @@
 /**
- * 深渊 neko 战报主题：接管 miao 的 stat/abyss-summary（#深渊 / #上传深渊 返回图）。
+ * 深渊黑夜战报主题：接管 miao 的 stat/abyss-summary（#深渊 / #上传深渊 返回图）。
  * 数据沿用 miao 的 abyss / avatars / stat / uid；异常自动降级原模板。
  */
 import { installReportTheme } from './report-theme-common.js'
@@ -69,7 +69,7 @@ export function makeAbyssView (data = {}) {
   }
 }
 
-export async function installAbyssSummaryTheme ({ findMiaoRoot } = {}) {
+export async function installAbyssSummaryTheme ({ findMiaoRoot, isEnabled } = {}) {
   return installReportTheme({
     flag: FLAG,
     tplPath: 'stat/abyss-summary',
@@ -77,5 +77,6 @@ export async function installAbyssSummaryTheme ({ findMiaoRoot } = {}) {
     logTag: '深渊战报主题',
     buildView: makeAbyssView,
     findMiaoRoot,
+    isEnabled,
   })
 }

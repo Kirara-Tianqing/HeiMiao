@@ -1,70 +1,68 @@
 /**
  * HeiMiao 的锅巴（Guoba）网页设置适配
  *
- * 读写都复用 src/state.js，与 #op设置 / 主人命令共用同一份内存状态和
- * data/state.json，因此网页保存后即时生效，重启后仍保留。
+ * 开关由 src/features.js 自动生成，读写复用 src/state.js，与 #黑猫设置 /
+ * 主人命令共用同一份内存状态和 data/state.json，保存后即时生效，重启后仍保留。
  */
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { FEATURE_GROUPS, FEATURE_LIST, FEATURE_COUNT } from './src/features.js'
 import { getState, setState } from './src/state.js'
 
-const SWITCHES = {
-  panelSwitch: {
-    label: '面板服务自动切换',
-    help: '开启：MiniGG / Mihomo 等服务失败时，自动改用米游社接口重试。关闭：保留原服务失败提示。',
-  },
-  statTheme: {
-    label: '练度统计深色主题',
-    help: '开启：练度统计使用本插件的深色护眼主题。关闭：恢复 miao 原始模板。',
-  },
-}
-
+const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const isOn = (value) => value !== false
+
+function buildSchemas () {
+  const schemas = []
+  for (const group of FEATURE_GROUPS) {
+    // 每个分组在锅巴中成为一个独立页签，页签内先给出该组的定位说明。
+    schemas.push({
+      label: group.title,
+      component: 'SOFT_GROUP_BEGIN',
+    })
+    schemas.push({
+      component: 'Divider',
+      label: `${group.code} · ${group.subtitle}`,
+      componentProps: {
+        style: { marginTop: '2px', marginBottom: '12px' },
+      },
+    })
+    for (const feature of group.items) {
+      schemas.push({
+        field: feature.key,
+        label: feature.label,
+        bottomHelpMessage: feature.desc,
+        component: 'Switch',
+        defaultValue: true,
+        componentProps: {
+          checkedChildren: '开启',
+          unCheckedChildren: '关闭',
+        },
+      })
+    }
+  }
+  return schemas
+}
 
 export function supportGuoba () {
   return {
     pluginInfo: {
       name: 'HeiMiao',
       title: 'HeiMiao',
-      description: 'miao-plugin 增强：面板服务失败自动切换、练度统计深色主题，以及角色面板 / 卡片 / 战报等主题',
+      description: `miao-plugin 增强控制台：${FEATURE_COUNT} 项独立开关，覆盖面板更新、黑夜主题、抽卡、战报与 WIKI`,
       author: 'HeiMiao contributors',
       isV3: true,
       isV2: false,
       showInMenu: true,
       icon: 'mdi:cat',
       iconColor: '#e9b16d',
+      iconPath: path.join(ROOT, 'resources', 'heimiao-icon.svg'),
     },
     configInfo: {
-      schemas: [
-        {
-          label: '功能开关',
-          component: 'SOFT_GROUP_BEGIN',
-        },
-        {
-          field: 'panelSwitch',
-          label: SWITCHES.panelSwitch.label,
-          bottomHelpMessage: SWITCHES.panelSwitch.help,
-          component: 'Switch',
-          componentProps: {
-            checkedChildren: '开启',
-            unCheckedChildren: '关闭',
-          },
-        },
-        {
-          field: 'statTheme',
-          label: SWITCHES.statTheme.label,
-          bottomHelpMessage: SWITCHES.statTheme.help,
-          component: 'Switch',
-          componentProps: {
-            checkedChildren: '开启',
-            unCheckedChildren: '关闭',
-          },
-        },
-      ],
+      schemas: buildSchemas(),
       getConfigData () {
         const state = getState()
-        return {
-          panelSwitch: isOn(state.panelSwitch),
-          statTheme: isOn(state.statTheme),
-        }
+        return Object.fromEntries(FEATURE_LIST.map((feature) => [feature.key, isOn(state[feature.key])]))
       },
       setConfigData (data, { Result }) {
         if (!data || typeof data !== 'object' || Array.isArray(data)) {
@@ -72,12 +70,12 @@ export function supportGuoba () {
         }
 
         const patch = {}
-        for (const [key, item] of Object.entries(SWITCHES)) {
-          if (!Object.prototype.hasOwnProperty.call(data, key)) continue
-          if (typeof data[key] !== 'boolean') {
-            return Result.error(`${item.label}必须为开启或关闭`)
+        for (const feature of FEATURE_LIST) {
+          if (!Object.prototype.hasOwnProperty.call(data, feature.key)) continue
+          if (typeof data[feature.key] !== 'boolean') {
+            return Result.error(`${feature.label}必须为开启或关闭`)
           }
-          patch[key] = data[key]
+          patch[feature.key] = data[feature.key]
         }
         if (!Object.keys(patch).length) {
           return Result.error('没有可保存的设置')
@@ -89,7 +87,10 @@ export function supportGuoba () {
           globalThis.logger?.error?.(`[HeiMiao] 锅巴保存设置失败：${err?.message || err}`)
           return Result.error('保存失败，请检查 data/state.json 的写入权限')
         }
-        return Result.ok({}, '保存成功，已即时生效')
+
+        const state = getState()
+        const enabled = FEATURE_LIST.filter((feature) => isOn(state[feature.key])).length
+        return Result.ok({}, `保存成功，已即时生效（已开启 ${enabled}/${FEATURE_COUNT} 项）`)
       },
     },
   }

@@ -1,8 +1,8 @@
 /**
- * 幽境危战 neko 战报主题：接管 miao 的 stat/hard-summary（#幽境危战 返回图）
+ * 幽境危战黑夜战报主题：接管 miao 的 stat/hard-summary（#幽境危战 返回图）
  *
  * 不改 miao 任何文件：包一层 miao 的 Common.render，命中 stat/hard-summary 时改用
- * 本插件自己的深夜 neko 主题模板（#状态 同源头图、#更新面板 同款配色与卡片语言）。
+ * 本插件自己的黑夜主题模板（#状态 同源头图、#更新面板 同款配色与卡片语言）。
  * 数据完全沿用 miao 传入的 hard / avatars / uid，标题与头像改用发起查询的 QQ 用户：
  *   - hard.best 的难度、总用时；
  *   - hard.challs 的强敌、用时、队伍、最佳伤害与敌方特性；
@@ -12,7 +12,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { prepareNekoAssets, avatarUrlForQQ } from './neko-assets.js'
+import { prepareNightAssets, avatarUrlForQQ } from './night-assets.js'
 import { resolveQQName, fitTitleSize } from './qq-name.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -98,7 +98,7 @@ function resolveRenderScale (cfgScale) {
   return (miaoScale / MIAO_DEFAULT_SCALE) * TARGET_OUTPUT_WIDTH / TEMPLATE_WIDTH
 }
 
-export async function installHardSummaryTheme ({ findMiaoRoot: resolver } = {}) {
+export async function installHardSummaryTheme ({ findMiaoRoot: resolver, isEnabled = () => true } = {}) {
   try {
     if (!fs.existsSync(TPL_FILE)) {
       log('error', '[危战战报主题] 缺少 resources/hard-summary.html，跳过')
@@ -132,6 +132,7 @@ export async function installHardSummaryTheme ({ findMiaoRoot: resolver } = {}) 
     const original = Common.render
 
     Common.render = async function (arg1, arg2, arg3, arg4) {
+      if (!isEnabled()) return original.apply(this, arguments)
       try {
         const is4 = arguments.length === 4 && typeof arg2 === 'string'
         const plugin = is4 ? String(arg1) : 'miao-plugin'
@@ -145,7 +146,7 @@ export async function installHardSummaryTheme ({ findMiaoRoot: resolver } = {}) 
           view.nameSize = fitTitleSize(view.userName, 360, 36, 24)
           view.yunzaiVersion = yunzaiVersion
           view.miaoVersion = miaoVersion
-          const assets = await prepareNekoAssets({ avatar: avatarUrlForQQ(view.qq) })
+          const assets = await prepareNightAssets({ avatar: avatarUrlForQQ(view.qq) })
           const scaleValue = resolveRenderScale(cfg.scale)
           const scale = Cfg && typeof Cfg.scale === 'function'
             ? Cfg.scale(scaleValue)
@@ -187,7 +188,7 @@ export async function installHardSummaryTheme ({ findMiaoRoot: resolver } = {}) 
     }
 
     Common[FLAG] = true
-    log('info', '[危战战报主题] 已接管 miao stat/hard-summary（neko 战报主题）')
+    log('info', '[危战战报主题] 已接管 miao stat/hard-summary（黑夜战报主题）')
     return true
   } catch (err) {
     log('error', `[危战战报主题] 装载失败：${err?.message || err}`)

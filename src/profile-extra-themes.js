@@ -14,7 +14,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { prepareNekoAssets, avatarUrlForQQ } from './neko-assets.js'
+import { prepareNightAssets, avatarUrlForQQ } from './night-assets.js'
 import { resolveQQName, fitTitleSize } from './qq-name.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -362,17 +362,17 @@ function buildGrowView (data, _e, base) {
 }
 
 const THEMES = {
-  'character/avatar-list': { tpl: 'avatar-list', build: buildAvatarListView, user: true },
-  'character/character-list': { tpl: 'character-list', build: buildCharacterListView, user: true },
-  'character/character-filter-help': { tpl: 'character-filter-help', build: buildFilterHelpView, user: false },
-  'character/artis-mark': { tpl: 'artis-mark', build: buildArtisMarkView, user: false },
-  'character/artis-list': { tpl: 'artis-list', build: buildArtisListView, user: true },
-  'character/rank-profile-list': { tpl: 'rank-profile-list', build: buildRankView, user: false },
-  'character/character-card': { tpl: 'character-card', build: buildCharacterCardView, user: false },
-  'wiki/character-grow': { tpl: 'character-grow', build: buildGrowView, user: false },
+  'character/avatar-list': { key: 'roleQueryTheme', tpl: 'avatar-list', build: buildAvatarListView, user: true },
+  'character/character-list': { key: 'roleQueryTheme', tpl: 'character-list', build: buildCharacterListView, user: true },
+  'character/character-filter-help': { key: 'roleQueryTheme', tpl: 'character-filter-help', build: buildFilterHelpView, user: false },
+  'character/artis-mark': { key: 'artisTheme', tpl: 'artis-mark', build: buildArtisMarkView, user: false },
+  'character/artis-list': { key: 'artisTheme', tpl: 'artis-list', build: buildArtisListView, user: true },
+  'character/rank-profile-list': { key: 'rankTheme', tpl: 'rank-profile-list', build: buildRankView, user: false },
+  'character/character-card': { key: 'characterCardTheme', tpl: 'character-card', build: buildCharacterCardView, user: false },
+  'wiki/character-grow': { key: 'growTheme', tpl: 'character-grow', build: buildGrowView, user: false },
 }
 
-export async function installProfileExtraThemes ({ findMiaoRoot: resolver } = {}) {
+export async function installProfileExtraThemes ({ findMiaoRoot: resolver, isEnabled = () => true } = {}) {
   try {
     for (const theme of Object.values(THEMES)) {
       if (!fs.existsSync(path.join(ROOT, 'resources', `${theme.tpl}.html`))) {
@@ -416,6 +416,7 @@ export async function installProfileExtraThemes ({ findMiaoRoot: resolver } = {}
       if (Grow && typeof Grow.parseMsg === 'function' && !Grow[GROW_PATCH_FLAG]) {
         const originalParse = Grow.parseMsg
         Grow.parseMsg = function (msg) {
+          if (!isEnabled('growTheme')) return originalParse.call(this, msg)
           let text = String(msg || '')
             .replace(/[：:；;、。]/g, ' ')
             .replace(/(天赋\s*)(\d+)\s*[-~到至]\s*(\d+)(?:\s*[-~到至]\s*(\d+))?/g, (m, p, a, b, c) => `${p}${a} ${b}${c ? ` ${c}` : ''}`)
@@ -440,7 +441,7 @@ export async function installProfileExtraThemes ({ findMiaoRoot: resolver } = {}
         const data = is4 ? arg3 : arg2
         const cfg = (is4 ? arg4 : arg3) || {}
         const theme = THEMES[tplPath]
-        if (plugin === 'miao-plugin' && theme && cfg.e?.runtime?.render) {
+        if (plugin === 'miao-plugin' && theme && isEnabled(theme.key) && cfg.e?.runtime?.render) {
           const e = cfg.e
           const bv = baseView(data, e)
           if (theme.user) bv.userName = (await resolveQQName(e, bv.qq)) || bv.userName
@@ -448,7 +449,7 @@ export async function installProfileExtraThemes ({ findMiaoRoot: resolver } = {}
           bv.yunzaiVersion = yunzaiVersion
           bv.miaoVersion = miaoVersion
           const view = theme.build(data, e, bv)
-          const assets = await prepareNekoAssets(theme.user ? { avatar: avatarUrlForQQ(bv.qq) } : {})
+          const assets = await prepareNightAssets(theme.user ? { avatar: avatarUrlForQQ(bv.qq) } : {})
           // 每次渲染读取磁盘上的公共 CSS，后续调色/样式改动无需重启即可生效。
           const freshCommonCss = fs.readFileSync(COMMON_CSS_FILE, 'utf8')
           const css = `${assets.fontFaces}\n${freshCommonCss.replaceAll('{{@ pawUri}}', assets.pawUri || '')}`

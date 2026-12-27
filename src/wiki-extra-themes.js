@@ -1,5 +1,5 @@
 /**
- * miao WIKI 扩展主题：尽量保留原模板结构与排布，仅替换为 neko 深夜配色。
+ * miao WIKI 扩展主题：尽量保留原模板结构与排布，仅替换为黑夜主题配色。
  * - wiki/calendar              #日历 / #星铁日历 / #绝区零日历
  * - wiki/today-material        #今日素材 / #明日天赋
  * - wiki/character-wiki        #刻晴图鉴 / #刻晴资料
@@ -16,11 +16,11 @@ const CSS_FILE = path.join(ROOT, 'resources', 'wiki-extra-common.css')
 const ELEM_CLASS = { 火: 'pyro', 冰: 'cryo', 风: 'anemo', 雷: 'electro', 量子: 'quantum', 虚数: 'geo', 物理: 'sr' }
 
 const WIKI_THEMES = {
-  'wiki/calendar': 'wiki-calendar',
-  'wiki/today-material': 'wiki-today-material',
-  'wiki/character-wiki': 'wiki-character-wiki',
-  'wiki/character-material': 'wiki-character-material',
-  'wiki/character-talent': 'wiki-character-talent',
+  'wiki/calendar': { key: 'wikiCalendarTheme', tpl: 'wiki-calendar' },
+  'wiki/today-material': { key: 'wikiTodayTheme', tpl: 'wiki-today-material' },
+  'wiki/character-wiki': { key: 'wikiCharacterWikiTheme', tpl: 'wiki-character-wiki' },
+  'wiki/character-material': { key: 'wikiCharacterMaterialTheme', tpl: 'wiki-character-material' },
+  'wiki/character-talent': { key: 'wikiCharacterTalentTheme', tpl: 'wiki-character-talent' },
 }
 
 const log = (level, msg) => {
@@ -54,9 +54,9 @@ function readMiaoVersion (miaoRoot) {
   return readJsonVersion(path.join(miaoRoot, 'package.json'))
 }
 
-export async function installWikiExtraThemes ({ findMiaoRoot: resolver } = {}) {
+export async function installWikiExtraThemes ({ findMiaoRoot: resolver, isEnabled = () => true } = {}) {
   try {
-    for (const tpl of Object.values(WIKI_THEMES)) {
+    for (const { tpl } of Object.values(WIKI_THEMES)) {
       if (!fs.existsSync(path.join(ROOT, 'resources', `${tpl}.html`))) {
         log('error', `[Wiki扩展主题] 缺少 resources/${tpl}.html，跳过`)
         return false
@@ -93,8 +93,9 @@ export async function installWikiExtraThemes ({ findMiaoRoot: resolver } = {}) {
         const sourceTpl = is4 ? arg2 : arg1
         const data = is4 ? arg3 : arg2
         const cfg = (is4 ? arg4 : arg3) || {}
-        const tpl = WIKI_THEMES[sourceTpl]
-        if (plugin === 'miao-plugin' && tpl && cfg.e?.runtime?.render) {
+        const theme = WIKI_THEMES[sourceTpl]
+        const tpl = theme?.tpl
+        if (plugin === 'miao-plugin' && theme && isEnabled(theme.key) && cfg.e?.runtime?.render) {
           const e = cfg.e
           const elemCls = ELEM_CLASS[data?.elem] || data?.elem || 'hydro'
           let scaleValue = cfg.scale || 1
@@ -105,7 +106,7 @@ export async function installWikiExtraThemes ({ findMiaoRoot: resolver } = {}) {
           const wikiCss = fs.readFileSync(CSS_FILE, 'utf8')
           const ret = await e.runtime.render('HeiMiao', tpl, {
             ...data,
-            neko: { yunzaiVersion, miaoVersion, elemCls },
+            night: { yunzaiVersion, miaoVersion, elemCls },
             elemCls,
             wikiCss,
             _res_path: resPath,

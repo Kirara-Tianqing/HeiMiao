@@ -1,28 +1,27 @@
 /**
- * 两个开关的运行状态，持久化到 data/state.json
+ * HeiMiao 全部功能开关的运行状态，持久化到 data/state.json
  *
  * data/ 已写进 .gitignore，不会进仓库；
- * 状态文件丢失时回落到默认值（两个开关都开）。
- * 锅巴网页设置与主人命令都通过这里读写同一份状态。
+ * 状态文件丢失时回落到默认值（全部功能默认开启）。
+ * 锅巴网页设置、#黑猫设置 与主人命令都通过这里读写同一份状态。
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DEFAULT_STATE } from './features.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const FILE = path.join(ROOT, 'data/state.json')
 
-const DEFAULTS = {
-  /** 面板服务失败时自动切换米游社接口 */
-  panelSwitch: true,
-  /** 练度统计深色主题 */
-  statTheme: true,
-}
-
-let state = { ...DEFAULTS }
+let state = { ...DEFAULT_STATE }
 
 try {
-  state = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }
+  const saved = JSON.parse(fs.readFileSync(FILE, 'utf8'))
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    for (const key of Object.keys(DEFAULT_STATE)) {
+      if (typeof saved[key] === 'boolean') state[key] = saved[key]
+    }
+  }
 } catch {}
 
 function persist (next) {
@@ -46,7 +45,12 @@ export function isOn (key) {
 }
 
 export function setState (patch) {
-  const next = { ...state, ...patch }
+  const next = { ...state }
+  if (patch && typeof patch === 'object' && !Array.isArray(patch)) {
+    for (const key of Object.keys(DEFAULT_STATE)) {
+      if (typeof patch[key] === 'boolean') next[key] = patch[key]
+    }
+  }
   // 先写盘成功再切换内存状态，避免写盘失败却让调用方误以为已保存。
   persist(next)
   state = next

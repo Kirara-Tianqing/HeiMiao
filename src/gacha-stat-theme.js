@@ -1,15 +1,15 @@
 /**
- * 「#角色统计 / #武器统计 / #全部统计」neko 主题：接管 miao 的 gacha/gacha-stat 返图。
+ * 「#角色统计 / #武器统计 / #全部统计」黑夜主题：接管 miao 的 gacha/gacha-stat 返图。
  *
  * 不改 miao 任何文件：沿用 GachaData.stat 的 versionData / totalStat / itemMap。
  * 原版的「顶部六项总览 + 每个版本一张卡池卡片（版本、UP 名、时间、统计、4/5 星物品）」全部保留，
- * 视觉换成深夜 neko 风格，并统一使用 QQ 昵称 + 同用户的圆角方形 QQ 头像。
+ * 视觉换成黑夜风格，并统一使用 QQ 昵称 + 同用户的圆角方形 QQ 头像。
  * 模板缺失或渲染异常自动退回 miao 原模板。
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { prepareNekoAssets, avatarUrlForQQ } from './neko-assets.js'
+import { prepareNightAssets, avatarUrlForQQ } from './night-assets.js'
 import { resolveQQName, fitTitleSize } from './qq-name.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -143,7 +143,7 @@ function makeView (data, e = {}, resolvedName = '') {
   }
 }
 
-export async function installGachaStatTheme ({ findMiaoRoot: resolver } = {}) {
+export async function installGachaStatTheme ({ findMiaoRoot: resolver, isEnabled = () => true } = {}) {
   try {
     if (!fs.existsSync(TPL_FILE)) {
       log('error', '[抽卡统计主题] 缺少 resources/gacha-stat.html，跳过')
@@ -178,6 +178,7 @@ export async function installGachaStatTheme ({ findMiaoRoot: resolver } = {}) {
     const original = Common.render
 
     Common.render = async function (arg1, arg2, arg3, arg4) {
+      if (!isEnabled()) return original.apply(this, arguments)
       try {
         const is4 = arguments.length === 4 && typeof arg2 === 'string'
         const plugin = is4 ? String(arg1) : 'miao-plugin'
@@ -191,7 +192,7 @@ export async function installGachaStatTheme ({ findMiaoRoot: resolver } = {}) {
           view.nameSize = fitTitleSize(view.userName, 350, 34, 24)
           view.yunzaiVersion = yunzaiVersion
           view.miaoVersion = miaoVersion
-          const assets = await prepareNekoAssets({ avatar: avatarUrlForQQ(view.qq) })
+          const assets = await prepareNightAssets({ avatar: avatarUrlForQQ(view.qq) })
           const scaleValue = resolveRenderScale(cfg.scale)
           const scale = Cfg && typeof Cfg.scale === 'function'
             ? Cfg.scale(scaleValue)
@@ -228,7 +229,7 @@ export async function installGachaStatTheme ({ findMiaoRoot: resolver } = {}) {
     }
 
     Common[FLAG] = true
-    log('info', '[抽卡统计主题] 已接管 miao gacha/gacha-stat（neko 卡池统计主题）')
+    log('info', '[抽卡统计主题] 已接管 miao gacha/gacha-stat（黑夜卡池统计主题）')
     return true
   } catch (err) {
     log('error', `[抽卡统计主题] 装载失败：${err?.message || err}`)

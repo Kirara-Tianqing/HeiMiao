@@ -1,17 +1,26 @@
 /**
- * 开关命令（仅主人）
+ * HeiMiao 黑猫设置（仅主人）
  *
- *   #op设置                   查看两个开关的状态（图片面板，渲染失败退回文字）
- *   #面板自动切换 开 / 关      面板服务失败时是否自动切换米游社接口
- *   #练度统计主题 开 / 关      是否使用深色练度统计主题
+ *   #黑猫设置                    查看全部功能开关（图片面板，失败退回文字）
+ *   #黑猫设置 <功能名> 开 / 关   切换单个功能
+ *   #黑猫设置 全部 开 / 关       一键开启或关闭全部功能
+ *   #面板自动切换 开 / 关       旧命令保留，等价于对应功能开关
+ *   #练度统计主题 开 / 关       旧命令保留，等价于对应功能开关
  *
- * 开关状态即时生效，不需要重启；结果持久化在 data/state.json。
+ * 所有开关即时生效，不需要重启；状态持久化在 data/state.json。
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import plugin from '../../../lib/plugins/plugin.js'
+import {
+  FEATURE_GROUPS,
+  FEATURE_LIST,
+  FEATURE_COUNT,
+  findFeature,
+  normalizeFeatureQuery,
+} from './features.js'
 import { getState, setState } from './state.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -22,10 +31,20 @@ try {
 
 const ON_RE = /^(开|开启|打开|启用|on|true|1)$/i
 const OFF_RE = /^(关|关闭|停用|禁用|off|false|0)$/i
-
 const SWITCH_RE = '(开|开启|打开|启用|关|关闭|停用|禁用|on|off|true|false|1|0)?'
+const TOGGLE_RE = /^(.+?)\s*(开启|打开|启用|关闭|停用|禁用|开|关|on|off|true|false|1|0)$/i
+const VIEW_WORDS = /^(状态|列表|查看|帮助|help|\?)$/i
+const ALL_WORDS = new Set(['全部', '所有', '所有功能', '全部功能'])
 
+const isOn = (value) => value !== false
 const onOff = (on) => (on ? '开启' : '关闭')
+
+function parseSwitch (value) {
+  const text = String(value || '').trim()
+  if (ON_RE.test(text)) return true
+  if (OFF_RE.test(text)) return false
+  return null
+}
 
 function stamp () {
   const d = new Date()
@@ -34,53 +53,75 @@ function stamp () {
 }
 
 /** 图片面板的数据 */
-function statusData (state) {
+export function statusData (state = getState()) {
+  let enabledCount = 0
+  const groups = FEATURE_GROUPS.map((group) => {
+    const items = group.items.map((feature) => {
+      const on = isOn(state[feature.key])
+      if (on) enabledCount++
+      return {
+        key: feature.key,
+        label: feature.label,
+        desc: feature.desc,
+        on,
+      }
+    })
+    return {
+      id: group.id,
+      code: group.code,
+      title: group.title,
+      subtitle: group.subtitle,
+      enabled: items.filter((item) => item.on).length,
+      items,
+    }
+  })
   return {
     version: VERSION,
     updatedAt: stamp(),
-    switches: [
-      {
-        title: '面板服务自动切换',
-        on: state.panelSwitch !== false,
-        desc: '面板服务（MiniGG / Mihomo 等）失败时，自动改用米游社接口重试',
-      },
-      {
-        title: '练度统计深色主题',
-        on: state.statTheme !== false,
-        desc: '接管 miao 的 character/profile-stat 模板，改用深色护眼样式',
-      },
-    ],
+    groups,
+    totalCount: FEATURE_COUNT,
+    enabledCount,
     commands: [
-      { cmd: '#op设置', desc: '查看本页' },
-      { cmd: '#面板自动切换 开 / 关', desc: '开关面板自动切换' },
-      { cmd: '#练度统计主题 开 / 关', desc: '开关深色主题' },
+      { cmd: '#黑猫设置', desc: '查看全部功能开关' },
+      { cmd: '#黑猫设置 <功能名> 开 / 关', desc: '切换单个功能' },
+      { cmd: '#黑猫设置 全部 开 / 关', desc: '一键开启或关闭全部' },
     ],
   }
 }
 
 /** 渲染不可用时的文字版 */
-function statusText (state) {
-  return [
-    '【HeiMiao】',
-    `面板服务自动切换：${onOff(state.panelSwitch)}`,
-    `练度统计深色主题：${onOff(state.statTheme)}`,
+export function statusText (state = getState()) {
+  const enabled = FEATURE_LIST.filter((feature) => isOn(state[feature.key])).length
+  const lines = [
+    '【HeiMiao · 黑猫设置】',
+    `已开启 ${enabled} / ${FEATURE_COUNT} 项功能`,
+    '',
+  ]
+  for (const group of FEATURE_GROUPS) {
+    lines.push(`▍${group.title}`)
+    for (const feature of group.items) {
+      lines.push(`${isOn(state[feature.key]) ? '✓' : '✕'} ${feature.label}`)
+    }
+  }
+  lines.push(
     '',
     '开关命令：',
-    '· #面板自动切换 开 / 关',
-    '· #练度统计主题 开 / 关',
-    '· #op设置 —— 查看本页',
-  ].join('\n')
+    '· #黑猫设置 —— 查看全部开关',
+    '· #黑猫设置 <功能名> 开 / 关 —— 切换单个功能',
+    '· #黑猫设置 全部 开 / 关 —— 一键切换全部',
+  )
+  return lines.join('\n')
 }
 
 export class miaoOptimizeCommand extends plugin {
   constructor () {
     super({
-      name: 'miao优化开关',
-      dsc: '开关面板自动切换 / 练度统计主题',
+      name: 'HeiMiao 黑猫设置',
+      dsc: '查看与切换 HeiMiao 的全部功能开关',
       event: 'message',
       priority: 5,
       rule: [
-        { reg: /^#\s*op设置$/i, fnc: 'status', permission: 'master' },
+        { reg: /^#\s*黑猫设置(?:\s+.*)?$/i, fnc: 'settings', permission: 'master' },
         { reg: new RegExp(`^#\\s*面板自动切换\\s*${SWITCH_RE}$`, 'i'), fnc: 'panel', permission: 'master' },
         { reg: new RegExp(`^#\\s*练度统计主题\\s*${SWITCH_RE}$`, 'i'), fnc: 'theme', permission: 'master' },
       ],
@@ -97,7 +138,7 @@ export class miaoOptimizeCommand extends plugin {
         if (ret !== false) return true
       } catch (err) {
         try {
-          globalThis.logger?.error?.(`[op设置] 面板渲染失败，改用文字：${err?.message || err}`)
+          globalThis.logger?.error?.(`[黑猫设置] 面板渲染失败，改用文字：${err?.message || err}`)
         } catch {}
       }
     }
@@ -105,31 +146,69 @@ export class miaoOptimizeCommand extends plugin {
     return this.reply(statusText(state))
   }
 
+  async save (patch) {
+    try {
+      setState(patch)
+      return true
+    } catch (err) {
+      try {
+        globalThis.logger?.error?.(`[黑猫设置] 保存开关失败：${err?.message || err}`)
+      } catch {}
+      await this.reply('保存失败，请检查 HeiMiao/data/state.json 的写入权限')
+      return false
+    }
+  }
+
+  async toggleOne (feature, desired) {
+    if (!await this.save({ [feature.key]: desired })) return
+    return this.reply(`【HeiMiao】${feature.label}已${onOff(desired)}（即时生效）`)
+  }
+
+  async settings () {
+    const arg = String(this.e?.msg || '').replace(/^#\s*黑猫设置\s*/i, '').trim()
+    if (!arg || VIEW_WORDS.test(arg)) return this.status()
+
+    const match = arg.match(TOGGLE_RE)
+    if (!match) {
+      const feature = findFeature(arg)
+      if (feature) {
+        const state = getState()
+        const stateText = isOn(state[feature.key]) ? '已开启' : '已关闭'
+        return this.reply(`【HeiMiao】${feature.label}当前${stateText}\n发送 #黑猫设置 ${feature.aliases?.[0] || feature.label} 开 / 关 可切换（即时生效）`)
+      }
+      return this.reply(`未找到功能「${arg}」。\n发送 #黑猫设置 查看全部功能名称与用法。`)
+    }
+
+    const query = match[1].trim()
+    const desired = parseSwitch(match[2])
+    if (desired === null) return this.reply('开关状态只能是：开 / 关')
+
+    if (ALL_WORDS.has(normalizeFeatureQuery(query))) {
+      const patch = Object.fromEntries(FEATURE_LIST.map((feature) => [feature.key, desired]))
+      if (!await this.save(patch)) return
+      return this.reply(`【HeiMiao】已${onOff(desired)}全部 ${FEATURE_COUNT} 项功能（即时生效）`)
+    }
+
+    const feature = findFeature(query)
+    if (!feature) {
+      return this.reply(`未找到功能「${query}」。\n发送 #黑猫设置 查看全部功能名称与用法。`)
+    }
+    return this.toggleOne(feature, desired)
+  }
+
   async panel () {
-    const arg = this.e.msg.replace(/^#\s*面板自动切换\s*/, '').trim()
+    const arg = String(this.e?.msg || '').replace(/^#\s*面板自动切换\s*/, '').trim()
     if (!arg) return this.status()
-    if (ON_RE.test(arg)) {
-      setState({ panelSwitch: true })
-      return this.reply('面板服务自动切换已开启（即时生效）')
-    }
-    if (OFF_RE.test(arg)) {
-      setState({ panelSwitch: false })
-      return this.reply('面板服务自动切换已关闭（面板更新失败时不再切米游社，改为原服务提示）')
-    }
-    return this.reply('用法：#面板自动切换 开 / 关')
+    const desired = parseSwitch(arg)
+    if (desired === null) return this.reply('用法：#面板自动切换 开 / 关')
+    return this.toggleOne(findFeature('panelSwitch'), desired)
   }
 
   async theme () {
-    const arg = this.e.msg.replace(/^#\s*练度统计主题\s*/, '').trim()
+    const arg = String(this.e?.msg || '').replace(/^#\s*练度统计主题\s*/, '').trim()
     if (!arg) return this.status()
-    if (ON_RE.test(arg)) {
-      setState({ statTheme: true })
-      return this.reply('练度统计深色主题已开启（即时生效）')
-    }
-    if (OFF_RE.test(arg)) {
-      setState({ statTheme: false })
-      return this.reply('练度统计深色主题已关闭（恢复 miao 原模板）')
-    }
-    return this.reply('用法：#练度统计主题 开 / 关')
+    const desired = parseSwitch(arg)
+    if (desired === null) return this.reply('用法：#练度统计主题 开 / 关')
+    return this.toggleOne(findFeature('statTheme'), desired)
   }
 }

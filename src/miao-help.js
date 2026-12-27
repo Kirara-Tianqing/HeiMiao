@@ -5,6 +5,7 @@
  */
 import plugin from '../../../lib/plugins/plugin.js'
 import { helpData, helpText } from './help-data.js'
+import { isOn } from './state.js'
 
 export class miaoHelpCommand extends plugin {
   constructor () {
@@ -18,6 +19,9 @@ export class miaoHelpCommand extends plugin {
   }
 
   async help () {
+    if (!isOn('miaoHelp')) {
+      return this.reply('HeiMiao 喵指令速查图已关闭，可在 #黑猫设置 中重新开启。')
+    }
     const runtime = this.e?.runtime
     if (typeof runtime?.render === 'function') {
       try {

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="HeiMiao">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#090b14"/>
+      <stop offset="1" stop-color="#211a3c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1c4"/>
+      <stop offset=".55" stop-color="#f1c96f"/>
+      <stop offset="1" stop-color="#d99a4b"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".42" r=".58">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="58" fill="url(#bg)" stroke="url(#gold)" stroke-width="3"/>
+  <circle cx="128" cy="126" r="102" fill="url(#halo)"/>
+  <path d="M53 112 46 51q0-7 7-4l46 25q29-12 58 0l46-25q7-3 7 4l-7 61q11 20 7 42-9 44-82 50-73-6-82-50-4-22 7-42Z" fill="url(#gold)"/>
+  <ellipse cx="97" cy="139" rx="13" ry="19" fill="#141225"/>
+  <ellipse cx="159" cy="139" rx="13" ry="19" fill="#141225"/>
+  <path d="M116 161q12 13 24 0" fill="none" stroke="#141225" stroke-width="7" stroke-linecap="round"/>
+  <path d="M72 150 30 139m43 24-44 9m157-22 42-11m-43 24 44 9" fill="none" stroke="#fbe6b0" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+</svg>

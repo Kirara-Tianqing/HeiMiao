@@ -1,14 +1,14 @@
 /**
- * 「#6.7卡池 / #刻晴卡池详情」neko 主题：接管 miao 的 gacha/gacha-info 返图。
+ * 「#6.7卡池 / #刻晴卡池详情」黑夜主题：接管 miao 的 gacha/gacha-info 返图。
  *
  * 不改 miao 任何文件：沿用 GachaPool 的 pools / groups / rows / reprint。
  * 保留每个卡池的版本、上下半、起止时间、集录标记，以及五星/四星角色与武器分组；
- * 视觉换成深夜 neko 风格，物品图标统一为圆角方形。异常时自动退回 miao 原模板。
+ * 视觉换成黑夜风格，物品图标统一为圆角方形。异常时自动退回 miao 原模板。
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { prepareNekoAssets } from './neko-assets.js'
+import { prepareNightAssets } from './night-assets.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const TPL_FILE = path.join(ROOT, 'resources', 'gacha-info.html')
@@ -117,7 +117,7 @@ function makeView (data) {
   }
 }
 
-export async function installGachaInfoTheme ({ findMiaoRoot: resolver } = {}) {
+export async function installGachaInfoTheme ({ findMiaoRoot: resolver, isEnabled = () => true } = {}) {
   try {
     if (!fs.existsSync(TPL_FILE)) {
       log('error', '[卡池信息主题] 缺少 resources/gacha-info.html，跳过')
@@ -151,6 +151,7 @@ export async function installGachaInfoTheme ({ findMiaoRoot: resolver } = {}) {
     const original = Common.render
 
     Common.render = async function (arg1, arg2, arg3, arg4) {
+      if (!isEnabled()) return original.apply(this, arguments)
       try {
         const is4 = arguments.length === 4 && typeof arg2 === 'string'
         const plugin = is4 ? String(arg1) : 'miao-plugin'
@@ -161,7 +162,7 @@ export async function installGachaInfoTheme ({ findMiaoRoot: resolver } = {}) {
           const view = makeView(data)
           view.yunzaiVersion = yunzaiVersion
           view.miaoVersion = miaoVersion
-          const assets = await prepareNekoAssets()
+          const assets = await prepareNightAssets()
           const scaleValue = resolveRenderScale(cfg.scale)
           const scale = Cfg && typeof Cfg.scale === 'function'
             ? Cfg.scale(scaleValue)
@@ -198,7 +199,7 @@ export async function installGachaInfoTheme ({ findMiaoRoot: resolver } = {}) {
     }
 
     Common[FLAG] = true
-    log('info', '[卡池信息主题] 已接管 miao gacha/gacha-info（neko 卡池信息主题）')
+    log('info', '[卡池信息主题] 已接管 miao gacha/gacha-info（黑夜卡池信息主题）')
     return true
   } catch (err) {
     log('error', `[卡池信息主题] 装载失败：${err?.message || err}`)

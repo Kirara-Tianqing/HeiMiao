@@ -1,5 +1,5 @@
 /**
- * 幻想真境剧诗 neko 战报主题：接管 miao 的 stat/role-summary
+ * 幻想真境剧诗黑夜战报主题：接管 miao 的 stat/role-summary
  * （#幻想 / #幻想真境剧诗 / #上期幻想 等返回图）。
  */
 import { installReportTheme } from './report-theme-common.js'
@@ -58,7 +58,7 @@ export function makeRoleView (data = {}) {
   }
 }
 
-export async function installRoleSummaryTheme ({ findMiaoRoot } = {}) {
+export async function installRoleSummaryTheme ({ findMiaoRoot, isEnabled } = {}) {
   return installReportTheme({
     flag: FLAG,
     tplPath: 'stat/role-summary',
@@ -66,5 +66,6 @@ export async function installRoleSummaryTheme ({ findMiaoRoot } = {}) {
     logTag: '剧诗战报主题',
     buildView: makeRoleView,
     findMiaoRoot,
+    isEnabled,
   })
 }
