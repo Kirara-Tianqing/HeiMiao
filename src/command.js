@@ -6,6 +6,7 @@
  *   #黑猫设置 全部 开 / 关       一键开启或关闭全部功能
  *   #面板自动切换 开 / 关       旧命令保留，等价于对应功能开关
  *   #练度统计主题 开 / 关       旧命令保留，等价于对应功能开关
+ *   #黑猫更新                    git 拉取更新并提交、推送到 GitHub（不更新 README）
  *
  * 所有开关即时生效，不需要重启；状态持久化在 data/state.json。
  */
@@ -29,6 +30,7 @@ import {
   headerSourceLabel,
 } from './header-source.js'
 import { countLocalHeaders } from './night-assets.js'
+import { updatePlugin, formatUpdateResult } from './updater.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 let VERSION = '1.0.0'
@@ -106,6 +108,7 @@ export function statusData (state = getState()) {
       { cmd: '#黑猫设置 <功能名> 开 / 关', desc: '切换单个功能' },
       { cmd: '#黑猫设置 全部 开 / 关', desc: '一键开启或关闭全部' },
       { cmd: '#黑猫设置 头图来源 <来源>', desc: '插件本地 / 默认网站 / 自定义网站 + 网址' },
+      { cmd: '#黑猫更新', desc: 'git 拉取插件更新并同步到 GitHub（不更新 README）' },
     ],
   }
 }
@@ -140,6 +143,9 @@ export function statusText (state = getState()) {
     '· #黑猫设置 —— 查看全部开关',
     '· #黑猫设置 <功能名> 开 / 关 —— 切换单个功能',
     '· #黑猫设置 全部 开 / 关 —— 一键切换全部',
+    '',
+    '更新命令：',
+    '· #黑猫更新 —— git 拉取插件更新并同步到 GitHub（不更新 README）',
   )
   return lines.join('\n')
 }
@@ -166,12 +172,13 @@ export class miaoOptimizeCommand extends plugin {
   constructor () {
     super({
       name: 'HeiMiao 黑猫设置',
-      dsc: '查看与切换 HeiMiao 的全部功能开关',
+      dsc: '查看与切换 HeiMiao 的全部功能开关；#黑猫更新 通过 git 更新并同步到 GitHub',
       event: 'message',
       priority: 5,
       rule: [
         { reg: /^#\s*黑猫设置(?:\s+.*)?$/i, fnc: 'settings', permission: 'master' },
         { reg: /^#\s*头图来源(?:\s+.*)?$/i, fnc: 'headerSourceCommand', permission: 'master' },
+        { reg: /^#\s*黑猫更新\s*$/i, fnc: 'gitUpdate', permission: 'master' },
         { reg: new RegExp(`^#\\s*面板自动切换\\s*${SWITCH_RE}$`, 'i'), fnc: 'panel', permission: 'master' },
         { reg: new RegExp(`^#\\s*练度统计主题\\s*${SWITCH_RE}$`, 'i'), fnc: 'theme', permission: 'master' },
       ],
@@ -297,5 +304,15 @@ export class miaoOptimizeCommand extends plugin {
 
     if (!await this.save({ headerSource: mode })) return
     return this.reply(`【HeiMiao】头图来源已切换为「${headerSourceLabel(mode)}」（即时生效）`)
+  }
+
+  async gitUpdate () {
+    await this.reply('【HeiMiao】开始更新：正在拉取 GitHub 更新并同步本地改动…')
+    const result = await updatePlugin({ root: ROOT })
+    try {
+      const level = result.ok ? 'info' : 'error'
+      globalThis.logger?.[level]?.(`[黑猫更新] ${result.ok ? '完成' : '失败'}：${JSON.stringify({ ...result, error: result.error || undefined })}`)
+    } catch {}
+    return this.reply(formatUpdateResult(result))
   }
 }
