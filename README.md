@@ -36,9 +36,25 @@
 
 ## 效果展示
 
-为避免泄露个人账号隐私，公开版本不附带实际账号截图、测试预览图或运行缓存。
+以下展示图均由 HeiMiao 的黑夜主题模板直接渲染，使用虚构的「示例旅者 / UID 100000001 / 示例服务器」与合成数据，不包含任何真实账号信息。
 
-部署后发送对应命令即可直接查看主题效果，各主题的详细说明见下文。
+### 黑猫设置 · 功能开关面板
+
+<img src="images/showcase-black-cat-settings.jpg" width="720" alt="黑猫设置：18 项功能开关与开启状态">
+
+### 面板列表 · 黑夜主题
+
+<img src="images/showcase-night-profile-list.jpg" width="520" alt="面板列表黑夜主题：示例角色一览与群排行">
+
+### 抽卡记录 · 黑夜主题
+
+<img src="images/showcase-night-gacha-detail.jpg" width="420" alt="抽卡记录黑夜主题：合成抽卡数据与出金柱形图">
+
+### 卡池信息 · 黑夜主题
+
+<img src="images/showcase-night-gacha-info.jpg" width="480" alt="卡池信息黑夜主题：卡池角色与武器一览">
+
+> 展示图为静态预览，实际效果由当前主题与模板版本渲染；示例数据不对应任何真实账号。
 
 ## 命令
 
@@ -268,6 +284,7 @@ miao 在没有配置喵 Api Token 时，原神面板更新默认走 **MiniGG-Api
 HeiMiao/
 ├── index.js                 # 入口：装载面板切换、加载主题、注册命令
 ├── guoba.support.js         # 锅巴网页设置适配（四个分组、18 个开关）
+├── images/                  # README 合成展示图（无真实账号数据）
 ├── package.json
 ├── src/
 │   ├── features.js          # 功能注册表：名称、说明、别名、分组与默认值
