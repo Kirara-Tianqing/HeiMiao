@@ -13,7 +13,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { prepareNightAssets, avatarUrlForQQ } from './night-assets.js'
-import { resolveQQName, fitTitleSize } from './qq-name.js'
+import { getIdentityQQ, resolveQQName, fitTitleSize } from './qq-name.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const CSS_FILE = path.join(ROOT, 'resources', 'profile-detail-theme.css')
@@ -45,11 +45,11 @@ const pad2 = (n) => String(n).padStart(2, '0')
 
 /**
  * 顶部 QQ 身份区数据（与 #面板 主题保持同一套字段名：qq / userName / nameSize / timeLabel）。
- * QQ 头像与昵称由触发查询的 QQ 用户决定，与 miao 传入的面板数据无关。
+ * 群内 @ 他人时显示被 @ 人的 QQ 头像与昵称，否则显示发指令者；与 miao 传入的面板数据无关。
  */
 function makeHeaderView (data, e, resolvedName = '') {
-  const qq = String(e?.user_id || '').trim()
-  const senderName = String(e?.sender?.card || e?.sender?.nickname || '').trim()
+  const qq = getIdentityQQ(e)
+  const senderName = qq === String(e?.user_id || '') ? String(e?.sender?.card || e?.sender?.nickname || '').trim() : ''
   const userName = String(resolvedName || '').trim() || senderName || qq || '旅行者'
   const now = new Date()
   const nowText = `${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`

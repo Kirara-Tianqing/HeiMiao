@@ -15,7 +15,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { prepareNightAssets, avatarUrlForQQ } from './night-assets.js'
-import { resolveQQName, fitTitleSize } from './qq-name.js'
+import { getIdentityQQ, resolveQQName, fitTitleSize } from './qq-name.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const FLAG = '__miaoProfileExtraThemes'
@@ -58,8 +58,8 @@ function readMiaoVersion (miaoRoot) {
 }
 
 function baseView (data, e, resolvedName = '') {
-  const qq = String(e?.user_id || '').trim()
-  const senderName = String(e?.sender?.card || e?.sender?.nickname || '').trim()
+  const qq = getIdentityQQ(e)
+  const senderName = qq === String(e?.user_id || '') ? String(e?.sender?.card || e?.sender?.nickname || '').trim() : ''
   const userName = String(resolvedName || '').trim() || senderName || qq || '旅行者'
   const game = data?.game === 'sr' ? 'sr' : 'gs'
   return {

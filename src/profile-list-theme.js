@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { prepareNightAssets, avatarUrlForQQ } from './night-assets.js'
-import { resolveQQName, fitTitleSize } from './qq-name.js'
+import { getIdentityQQ, resolveQQName, fitTitleSize } from './qq-name.js'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const TPL_FILE = path.join(ROOT, 'resources', 'profile-list.html')
@@ -59,7 +59,7 @@ function makeView (data, e, resolvedName = '') {
   const pad = (n) => String(n).padStart(2, '0')
   const nowText = `${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`
   const updateText = data?.updateTime?.profile || data?.updateTime?.mys || ''
-  const qq = e?.at && !e?.atBot ? String(e.at) : String(e?.user_id || '')
+  const qq = getIdentityQQ(e)
   const senderName = qq === String(e?.user_id || '') ? String(e?.sender?.card || e?.sender?.nickname || '').trim() : ''
   const userName = String(resolvedName || '').trim() || senderName || qq || '旅行者'
   return {

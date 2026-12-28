@@ -9,6 +9,17 @@ function pickName (info) {
   return String(info.card || '').trim() || String(info.nickname || '').trim()
 }
 
+/**
+ * 返回图顶部 QQ 身份区应展示的 QQ：
+ * 群内 @ 他人时取被 @ 人，否则取发指令者（@机器人、@全体不算）。
+ */
+export function getIdentityQQ (e) {
+  const at = String(e?.at || '').trim()
+  const selfId = String(e?.self_id || e?.bot?.uin || globalThis.Bot?.uin || '')
+  if (/^\d+$/.test(at) && !e?.atBot && at !== selfId) return at
+  return String(e?.user_id || '').trim()
+}
+
 export async function resolveQQName (e, qq) {
   const id = String(qq || '').trim()
   if (!id) return ''
