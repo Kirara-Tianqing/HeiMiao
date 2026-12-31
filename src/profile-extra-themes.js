@@ -266,6 +266,7 @@ function buildRankView (data, _e, base) {
       face: String(ds.qqFace || ds.imgs?.face || ''),
       star: Number(ds.star) || 5,
       name: String(ds.sName || ds.name || '未知'),
+      nickname: String(ds.sName || ds.name || '未知'),
       cons: ds.cons ?? 0,
       exCons: !!ds.exCons,
       uid: String(ds.uid || ''),
@@ -298,6 +299,27 @@ function buildRankView (data, _e, base) {
     rankNumber: Number(rc.number) || 0,
     list,
   }
+}
+
+/**
+ * 排行里命座后面的名字改为该 UID 绑定用户的 QQ 昵称。
+ * miao 的排行数据只带 UID 与群头像，这里通过 ProfileRank 的 UID 信息取 QQ，
+ * 再复用 resolveQQName（优先群名片，其次 QQ 昵称）；任何一步失败都保留角色名。
+ */
+export async function fillRankNicknames (view, e, ProfileRank) {
+  const list = Array.isArray(view?.list) ? view.list : []
+  for (const item of list) {
+    try {
+      const uid = String(item?.uid || '').trim()
+      if (!uid || typeof ProfileRank?.getUidInfo !== 'function') continue
+      const info = await ProfileRank.getUidInfo(uid)
+      const qq = String(info?.qq || '').trim()
+      if (!qq) continue
+      const name = String(await resolveQQName(e, qq) || '').trim()
+      if (name) item.nickname = name
+    } catch {}
+  }
+  return view
 }
 
 function buildCharacterCardView (data, _e, base) {
@@ -402,6 +424,13 @@ export async function installProfileExtraThemes ({ findMiaoRoot: resolver, isEna
       const mod = await import(pathToFileURL(path.join(miaoRoot, 'components', 'Cfg.js')).href)
       Cfg = mod.default || mod
     } catch {}
+    let ProfileRank = null
+    try {
+      const mod = await import(pathToFileURL(path.join(miaoRoot, 'models', 'ProfileRank.js')).href)
+      ProfileRank = mod.default || mod
+    } catch (err) {
+      log('warn', `[角色扩展主题] 排行昵称模块加载失败，将保留角色名：${err?.message || err}`)
+    }
 
     const resPath = path.join(miaoRoot, 'resources') + '/'
     const imgUrl = img => (/^[a-z][a-z0-9+.-]*:/i.test(img) ? img : `${resPath}${String(img || '').replace(/^\/+/, '')}`)
@@ -448,7 +477,8 @@ export async function installProfileExtraThemes ({ findMiaoRoot: resolver, isEna
           bv.nameSize = fitTitleSize(bv.userName, 350, 34, 24)
           bv.yunzaiVersion = yunzaiVersion
           bv.miaoVersion = miaoVersion
-          const view = theme.build(data, e, bv)
+          const view = await theme.build(data, e, bv)
+          if (theme.tpl === 'rank-profile-list') await fillRankNicknames(view, e, ProfileRank)
           const assets = await prepareNightAssets(theme.user ? { avatar: avatarUrlForQQ(bv.qq) } : {})
           // 每次渲染读取磁盘上的公共 CSS，后续调色/样式改动无需重启即可生效。
           const freshCommonCss = fs.readFileSync(COMMON_CSS_FILE, 'utf8')
