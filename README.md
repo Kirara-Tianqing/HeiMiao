@@ -93,7 +93,7 @@ Github
 git clone https://github.com/Kirara-Tianqing/HeiMiao.git ./plugins/HeiMiao/
 
 Gitee
-git clone https://gitee.com/Kirara-Tianqing/HeiMiao.git ./plugins/HeiMiao/
+git clone https://gitee.com/Kokomitianqing/HeiMiao.git ./plugins/HeiMiao/
 
 # 重启机器人
 pm2 restart TRSS-Yunzai
